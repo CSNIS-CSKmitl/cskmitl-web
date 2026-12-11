@@ -30,6 +30,7 @@ function addIdRole(id, set) {
     set.add("super_admin");
   }
   if (id === "000000000000005") set.add("head");
+  if (id === "000000000000010") set.add("reporter");
 }
 
 function isServicesAdmin(user) {
@@ -40,7 +41,8 @@ function isServicesAdmin(user) {
     roles.includes("admin") ||
     roles.includes("superadmin") ||
     roles.includes("super_admin") ||
-    roles.includes("head")
+    roles.includes("head") ||
+    roles.includes("reporter")
   );
 }
 
@@ -56,6 +58,10 @@ test("isServicesAdmin grants access to superadmin, admin, head, and log@cskmitl.
   );
   assert.equal(
     isServicesAdmin({ expand: { user_type: { id: "000000000000005" } } }),
+    true,
+  );
+  assert.equal(
+    isServicesAdmin({ expand: { user_type: { id: "000000000000010", type: "reporter" } } }),
     true,
   );
   assert.equal(

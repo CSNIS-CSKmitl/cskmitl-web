@@ -75,7 +75,10 @@ function addIdRole(id: string, set: Set<string>) {
     set.add("guest");
     set.add("guests");
   }
-  if (id === "0000000000000010" || id === "000000000000010") {
+  if (id === "000000000000010") {
+    set.add("reporter");
+  }
+  if (id === "0000000000000010") {
     set.add("super_admin");
     set.add("superadmin");
   }
@@ -130,6 +133,7 @@ export function formatDisplayRole(userOrRoles: any): DisplayRole {
     )
   )
     return "เจ้าหน้าที่ (Staff)";
+  if (cleanRoles.includes("reporter")) return "ผู้ดูแลข่าวสาร (Reporter)";
   if (cleanRoles.includes("head")) return "หัวหน้าภาควิชา (Head)";
   if (cleanRoles.some((r) => ["teacher", "teachers"].includes(r)))
     return "อาจารย์ (Teacher)";
@@ -150,6 +154,7 @@ export function isServicesAdmin(user: any): boolean {
     roles.includes("admin") ||
     roles.includes("superadmin") ||
     roles.includes("super_admin") ||
-    roles.includes("head")
+    roles.includes("head") ||
+    roles.includes("reporter")
   );
 }

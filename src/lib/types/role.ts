@@ -5,6 +5,7 @@ export type UserRole =
   | "super_admin"
   | "superadmin"
   | "admin"
+  | "reporter"
   | "head"
   | "teacher"
   | "teachers"
@@ -20,6 +21,7 @@ export type UserRole =
  */
 export type DisplayRole =
   | "เจ้าหน้าที่ (Staff)"
+  | "ผู้ดูแลข่าวสาร (Reporter)"
   | "หัวหน้าภาควิชา (Head)"
   | "อาจารย์ (Teacher)"
   | "นักศึกษา (Student)"
