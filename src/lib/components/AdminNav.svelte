@@ -19,6 +19,17 @@
     onLogout
   }: { loggedIn?: boolean; onLogout?: () => void } = $props();
 
+  let showLogout = $derived(loggedIn || Boolean(page.data?.user));
+
+  async function handleLogout() {
+    if (onLogout) {
+      onLogout();
+      return;
+    }
+    await fetch('/api/auth', { method: 'DELETE' });
+    window.location.href = '/admin';
+  }
+
   const links = [
     { href: '/admin', label: 'Services & Groups', icon: Layers },
     { href: '/admin/hero', label: 'Hero Slider', icon: Image },
@@ -80,10 +91,10 @@
         <ArrowLeft size={13} />
         <span>หน้าเว็บหลัก</span>
       </a>
-      {#if loggedIn && onLogout}
+      {#if showLogout}
         <button
           type="button"
-          onclick={onLogout}
+          onclick={handleLogout}
           class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--negative)] hover:bg-[var(--raised)]"
         >
           <LogOut size={13} />

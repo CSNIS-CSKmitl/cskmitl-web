@@ -73,7 +73,7 @@
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-  <AdminNav />
+  <AdminNav loggedIn={authorized} />
 
   <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
     {#if loading}
