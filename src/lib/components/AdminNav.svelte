@@ -9,8 +9,14 @@
     Settings,
     ArrowLeft,
     Sun,
-    Moon
+    Moon,
+    LogOut
   } from '@lucide/svelte';
+
+  let {
+    loggedIn = false,
+    onLogout
+  }: { loggedIn?: boolean; onLogout?: () => void } = $props();
 
   const links = [
     { href: '/admin', label: 'Services & Groups', icon: Layers },
@@ -72,6 +78,16 @@
         <ArrowLeft size={13} />
         <span>หน้าเว็บหลัก</span>
       </a>
+      {#if loggedIn && onLogout}
+        <button
+          type="button"
+          onclick={onLogout}
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--negative)] hover:bg-[var(--raised)]"
+        >
+          <LogOut size={13} />
+          <span>ออกจากระบบ</span>
+        </button>
+      {/if}
     </div>
   </div>
 </header>

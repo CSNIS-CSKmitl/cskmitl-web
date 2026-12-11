@@ -1,5 +1,6 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { onMount } from 'svelte';
+  import AdminNav from '$lib/components/AdminNav.svelte';
   import {
     Users,
     Layers,
@@ -338,25 +339,25 @@
   <title>Admin — CS-KMITL Hub</title>
 </svelte:head>
 
-<div class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+<div class="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
   <!-- Toast Notification -->
   {#if notification}
     <aside
       aria-label="Notification"
-      class="fixed bottom-6 right-6 z-50 flex max-w-sm items-center gap-3 rounded-xl border bg-white px-4 py-3 shadow-md {notification.type ===
+      class="fixed bottom-6 right-6 z-50 flex max-w-sm items-center gap-3 rounded-xl border bg-[var(--surface)] px-4 py-3 shadow-md {notification.type ===
       'success'
-        ? 'border-slate-200 text-slate-800'
-        : 'border-rose-200 text-rose-900'}"
+        ? 'border-[var(--border)] text-[var(--text)]'
+        : 'border-red-500/30 text-[var(--negative)]'}"
     >
       <span
         class="size-2 rounded-full {notification.type === 'success'
-          ? 'bg-orange-500'
-          : 'bg-rose-600'}"
+          ? 'bg-[var(--accent)]'
+          : 'bg-[var(--negative)]'}"
       ></span>
       <p class="flex-1 text-xs font-medium">{notification.text}</p>
       <button
         onclick={() => (notification = null)}
-        class="text-slate-400 hover:text-slate-700"
+        class="text-[var(--text-muted)] hover:text-[var(--text)]"
         aria-label="ปิดแจ้งเตือน"
       >
         <X size={14} />
@@ -364,85 +365,20 @@
     </aside>
   {/if}
 
-  <!-- Header -->
-  <header class="border-b border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-      <div class="flex items-center gap-3">
-        <a href="/" class="flex items-center gap-2.5 font-bold hover:opacity-90 transition">
-          <span class="grid size-9 place-items-center rounded-xl bg-orange-500 text-sm font-bold text-white shadow-sm">
-            CS
-          </span>
-          <span class="text-sm font-bold text-slate-900">CS-KMITL Hub</span>
-          <span class="text-xs font-semibold text-orange-600">Admin</span>
-        </a>
-      </div>
-
-      <nav class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-        <a
-          href="/admin/hero"
-          class="text-slate-600 transition hover:text-orange-600 font-medium"
-        >
-          Hero Slider
-        </a>
-        <a
-          href="/admin/news"
-          class="text-slate-600 transition hover:text-orange-600 font-medium"
-        >
-          ข่าวสาร
-        </a>
-        <a
-          href="/admin/staff"
-          class="text-slate-600 transition hover:text-orange-600 font-medium"
-        >
-          บุคลากร
-        </a>
-        <a
-          href="/admin/settings"
-          class="text-slate-600 transition hover:text-orange-600 font-medium"
-        >
-          ตั้งค่าเว็บ
-        </a>
-        <div class="hidden h-4 w-px bg-slate-200 sm:block"></div>
-        <a
-          href="/"
-          class="text-slate-600 transition hover:text-orange-600 font-medium"
-        >
-          ← หน้าเว็บหลัก
-        </a>
-        <a
-          href="/passion-group"
-          target="_blank"
-          class="hidden sm:inline-flex items-center gap-1 text-slate-600 transition hover:text-orange-600 font-medium"
-        >
-          ดู Passion Groups
-          <ArrowUpRight size={14} class="text-slate-400" />
-        </a>
-
-        {#if loggedIn}
-          <div class="h-4 w-px bg-slate-200"></div>
-          <button
-            onclick={logout}
-            class="text-sm font-medium text-slate-500 transition hover:text-rose-600"
-          >
-            ออกจากระบบ
-          </button>
-        {/if}
-      </nav>
-    </div>
-  </header>
+  <AdminNav {loggedIn} onLogout={logout} />
 
   <main class="mx-auto max-w-6xl px-6 py-10">
     {#if authChecking}
       <div class="flex min-h-[40vh] items-center justify-center">
-        <Loader2 class="size-6 animate-spin text-orange-500" />
+        <Loader2 class="size-6 animate-spin text-[var(--accent)]" />
       </div>
     {:else if !loggedIn}
       <!-- Login -->
       <div class="mx-auto mt-10 max-w-sm">
-        <div class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-sm">
           <div class="mb-6">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900">เข้าสู่ระบบ Admin</h1>
-            <p class="mt-1 text-xs text-slate-500">
+            <h1 class="text-xl font-bold tracking-tight text-[var(--text)]">เข้าสู่ระบบ Admin</h1>
+            <p class="mt-1 text-xs text-[var(--text-muted)]">
               จัดการบริการ Services และกลุ่ม Passion Groups
             </p>
           </div>
@@ -450,14 +386,14 @@
           <!-- KMITL OIDC Single Sign-On Button -->
           <a
             href="/auth/oidc"
-            class="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600"
+            class="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
           >
             <span>Login with Google</span>
           </a>
 
           <div class="my-5 flex items-center gap-3">
             <div class="h-px flex-1 bg-slate-200"></div>
-            <span class="text-xs text-slate-400 font-medium">หรือเข้าสู่ระบบด้วยรหัสผ่าน</span>
+            <span class="text-xs text-[var(--text-muted)] font-medium">หรือเข้าสู่ระบบด้วยรหัสผ่าน</span>
             <div class="h-px flex-1 bg-slate-200"></div>
           </div>
 
@@ -469,7 +405,7 @@
             class="space-y-4"
           >
             <div>
-              <label for="admin-email" class="block text-xs font-medium text-slate-700">
+              <label for="admin-email" class="block text-xs font-medium text-[var(--text-secondary)]">
                 อีเมล
               </label>
               <input
@@ -478,12 +414,12 @@
                 type="email"
                 placeholder="Admin email"
                 required
-                class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                class="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label for="admin-password" class="block text-xs font-medium text-slate-700">
+              <label for="admin-password" class="block text-xs font-medium text-[var(--text-secondary)]">
                 รหัสผ่าน
               </label>
               <input
@@ -492,14 +428,14 @@
                 type="password"
                 placeholder="Password"
                 required
-                class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                class="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loginLoading}
-              class="w-full rounded-lg border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:border-slate-300 disabled:opacity-50"
+              class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg)] hover:border-[var(--border)] disabled:opacity-50"
             >
               {#if loginLoading}
                 กำลังเข้าสู่ระบบ...
@@ -514,10 +450,10 @@
       <!-- Top Title & Quick Actions -->
       <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
             จัดการระบบ Hub
           </h1>
-          <p class="mt-1 text-sm text-slate-500">
+          <p class="mt-1 text-sm text-[var(--text-muted)]">
             เพิ่ม แก้ไข และลบข้อมูลบริการและ Passion Group
           </p>
         </div>
@@ -526,7 +462,7 @@
           <button
             onclick={refreshAll}
             title="รีเฟรชข้อมูล"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] shadow-sm transition hover:bg-[var(--bg)]"
           >
             <RefreshCw size={13} class="{loadingGroups || loadingServices ? 'animate-spin' : ''}" />
             รีเฟรช
@@ -534,7 +470,7 @@
 
           <button
             onclick={openAddGroup}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-600"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
           >
             <Plus size={15} />
             <span>เพิ่ม Passion Group</span>
@@ -545,7 +481,7 @@
       <!-- Overview Cards -->
       <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div
-          class="rounded-2xl border border-slate-200 bg-white p-5 cursor-pointer shadow-sm transition hover:border-orange-300"
+          class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 cursor-pointer shadow-sm transition hover:border-[var(--accent)]/40"
           onclick={() => (activeTab = 'passion-group')}
           role="button"
           tabindex="0"
@@ -599,7 +535,7 @@
                 activeTab = 'services';
                 openAddService();
               }}
-              class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              class="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg)]"
             >
               + เพิ่มบริการ
             </button>
@@ -608,20 +544,20 @@
       </div>
 
       <!-- Tabs Navigation -->
-      <div class="mb-6 flex border-b border-slate-200">
+      <div class="mb-6 flex border-b border-[var(--border)]">
         <button
           onclick={() => (activeTab = 'passion-group')}
           class="relative pb-3 text-sm font-semibold transition mr-6 {activeTab === 'passion-group'
-            ? 'text-orange-600 border-b-2 border-orange-500'
-            : 'text-slate-500 hover:text-slate-800'}"
+            ? 'text-[var(--accent-ink)] border-b-2 border-orange-500'
+            : 'text-[var(--text-muted)] hover:text-[var(--text)]'}"
         >
           Passion Groups ({passionGroups.length})
         </button>
         <button
           onclick={() => (activeTab = 'services')}
           class="relative pb-3 text-sm font-semibold transition {activeTab === 'services'
-            ? 'text-orange-600 border-b-2 border-orange-500'
-            : 'text-slate-500 hover:text-slate-800'}"
+            ? 'text-[var(--accent-ink)] border-b-2 border-orange-500'
+            : 'text-[var(--text-muted)] hover:text-[var(--text)]'}"
         >
           Services ({services.length})
         </button>
@@ -633,18 +569,18 @@
           <!-- Search Bar -->
           <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="relative w-full max-w-xs">
-              <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 bind:value={searchGroup}
                 type="text"
                 placeholder="ค้นหากลุ่ม, ผู้ดูแล..."
-                class="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-xs font-medium text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
               />
             </div>
 
             <button
               onclick={openAddGroup}
-              class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-600"
+              class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
             >
               <Plus size={14} />
               เพิ่ม Passion Group
@@ -653,18 +589,18 @@
 
           <!-- Groups List -->
           {#if loadingGroups}
-            <div class="flex min-h-[220px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-              <Loader2 class="size-5 animate-spin text-orange-500" />
+            <div class="flex min-h-[220px] items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+              <Loader2 class="size-5 animate-spin text-[var(--accent)]" />
             </div>
           {:else if filteredGroups.length === 0}
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center">
-              <p class="text-sm text-slate-500">
+            <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] py-12 text-center">
+              <p class="text-sm text-[var(--text-muted)]">
                 {searchGroup ? 'ไม่พบข้อมูลที่ตรงกับคำค้นหา' : 'ยังไม่มี Passion Group ในระบบ'}
               </p>
               {#if !searchGroup}
                 <button
                   onclick={openAddGroup}
-                  class="mt-3 text-xs font-semibold text-orange-600 hover:underline"
+                  class="mt-3 text-xs font-semibold text-[var(--accent-ink)] hover:underline"
                 >
                   + เพิ่ม Passion Group กลุ่มแรก
                 </button>
@@ -673,16 +609,16 @@
           {:else}
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {#each filteredGroups as group (group.id)}
-                <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300">
+                <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm transition hover:border-[var(--border)]">
                   <div>
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <h3 class="font-bold text-slate-900">
+                        <h3 class="font-bold text-[var(--text)]">
                           {group.name || group.title || 'Passion Group'}
                         </h3>
                         {#if group.owner_name}
-                          <p class="mt-0.5 text-xs text-slate-500">
-                            ผู้ดูแล: <span class="font-medium text-slate-700">{group.owner_name}</span>
+                          <p class="mt-0.5 text-xs text-[var(--text-muted)]">
+                            ผู้ดูแล: <span class="font-medium text-[var(--text-secondary)]">{group.owner_name}</span>
                           </p>
                         {/if}
                       </div>
@@ -692,7 +628,7 @@
                         <button
                           onclick={() => openEditGroup(group)}
                           title="แก้ไขกลุ่มนี้"
-                          class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                          class="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--raised)] hover:text-[var(--text-secondary)]"
                           aria-label="แก้ไขกลุ่มนี้"
                         >
                           <Pencil size={15} />
@@ -700,7 +636,7 @@
                         <button
                           onclick={() => handleDeleteGroup(group.id, group.name || group.title || 'กลุ่มนี้')}
                           title="ลบกลุ่ม"
-                          class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                          class="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-rose-50 hover:text-rose-600"
                           aria-label="ลบกลุ่ม"
                         >
                           <Trash2 size={15} />
@@ -708,10 +644,10 @@
                       </div>
                     </div>
 
-                    <p class="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                    <p class="mt-3 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
                       {group.description || group.detail || 'ไม่มีรายละเอียดเพิ่มเติม'}
                     </p>
-                    <p class="mt-2 text-[10px] text-slate-400">เพิ่มโดย {actor(group, 'created_by')} · แก้ไขโดย {actor(group, 'updated_by')}</p>
+                    <p class="mt-2 text-[10px] text-[var(--text-muted)]">เพิ่มโดย {actor(group, 'created_by')} · แก้ไขโดย {actor(group, 'updated_by')}</p>
                   </div>
 
                   <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
@@ -720,13 +656,13 @@
                         href={group.url || group.link}
                         target="_blank"
                         rel="noreferrer"
-                        class="inline-flex items-center gap-1 font-semibold text-orange-600 hover:underline"
+                        class="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)] hover:underline"
                       >
                         เข้ากลุ่ม
                         <ArrowUpRight size={13} />
                       </a>
                     {:else}
-                      <span class="text-slate-400">ไม่มีลิงก์</span>
+                      <span class="text-[var(--text-muted)]">ไม่มีลิงก์</span>
                     {/if}
 
                     <span class="font-mono text-[10px] text-slate-300">
@@ -747,12 +683,12 @@
           <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-1 flex-wrap items-center gap-2">
               <div class="relative w-full max-w-xs">
-                <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   bind:value={searchService}
                   type="text"
                   placeholder="ค้นหาบริการ..."
-                  class="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                  class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-xs font-medium text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
                 />
               </div>
 
@@ -762,8 +698,8 @@
                     onclick={() => (filterServiceType = typeOpt)}
                     class="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition {filterServiceType ===
                     typeOpt
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:border-orange-500'}"
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:border-orange-500'}"
                   >
                     {typeOpt}
                   </button>
@@ -773,7 +709,7 @@
 
             <button
               onclick={openAddService}
-              class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+              class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--bg)]"
             >
               <Plus size={14} />
               เพิ่มบริการใหม่
@@ -782,15 +718,15 @@
 
           <!-- Services Grid -->
           {#if loadingServices}
-            <div class="flex min-h-[220px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-              <Loader2 class="size-5 animate-spin text-orange-500" />
+            <div class="flex min-h-[220px] items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+              <Loader2 class="size-5 animate-spin text-[var(--accent)]" />
             </div>
           {:else if filteredServices.length === 0}
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center">
-              <p class="text-sm text-slate-500">ไม่พบบริการในระบบ</p>
+            <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] py-12 text-center">
+              <p class="text-sm text-[var(--text-muted)]">ไม่พบบริการในระบบ</p>
               <button
                 onclick={openAddService}
-                class="mt-3 text-xs font-semibold text-orange-600 hover:underline"
+                class="mt-3 text-xs font-semibold text-[var(--accent-ink)] hover:underline"
               >
                 + เพิ่มบริการใหม่
               </button>
@@ -798,18 +734,18 @@
           {:else}
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {#each filteredServices as service (service.id)}
-                <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300">
+                <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm transition hover:border-[var(--border)]">
                   <div>
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <h3 class="font-bold text-slate-900">{service.name}</h3>
+                        <h3 class="font-bold text-[var(--text)]">{service.name}</h3>
                         <div class="mt-1 flex items-center gap-2">
-                          <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                          <span class="rounded bg-[var(--raised)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
                             {service.type}
                           </span>
                           <!-- Status as a clean dot + text -->
                           {#if service.status}
-                            <span class="flex items-center gap-1.5 text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                               <span
                                 class="size-2 rounded-full {service.status === 'พร้อมใช้งาน'
                                   ? 'bg-emerald-500'
@@ -828,7 +764,7 @@
                         <button
                           onclick={() => openEditService(service)}
                           title="แก้ไขบริการนี้"
-                          class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                          class="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--raised)] hover:text-[var(--text-secondary)]"
                           aria-label="แก้ไขบริการนี้"
                         >
                           <Pencil size={15} />
@@ -836,7 +772,7 @@
                         <button
                           onclick={() => handleDeleteService(service.id, service.name)}
                           title="ลบบริการ"
-                          class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                          class="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-rose-50 hover:text-rose-600"
                           aria-label="ลบบริการ"
                         >
                           <Trash2 size={15} />
@@ -844,10 +780,10 @@
                       </div>
                     </div>
 
-                    <p class="mt-3 text-xs leading-relaxed text-slate-500">
+                    <p class="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
                       {service.description || 'ไม่มีรายละเอียด'}
                     </p>
-                    <p class="mt-2 text-[10px] text-slate-400">เพิ่มโดย {actor(service, 'created_by')} · แก้ไขโดย {actor(service, 'updated_by')}</p>
+                    <p class="mt-2 text-[10px] text-[var(--text-muted)]">เพิ่มโดย {actor(service, 'created_by')} · แก้ไขโดย {actor(service, 'updated_by')}</p>
                   </div>
 
                   <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
@@ -856,13 +792,13 @@
                         href={service.url}
                         target="_blank"
                         rel="noreferrer"
-                        class="inline-flex items-center gap-1 font-semibold text-orange-600 hover:underline"
+                        class="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)] hover:underline"
                       >
                         เปิด URL
                         <ArrowUpRight size={13} />
                       </a>
                     {:else}
-                      <span class="text-slate-400">ไม่มี URL</span>
+                      <span class="text-[var(--text-muted)]">ไม่มี URL</span>
                     {/if}
 
                     <span class="font-mono text-[10px] text-slate-300">
@@ -890,15 +826,15 @@
     aria-labelledby="modal-group-title"
   >
     <div
-      class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+      class="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl"
     >
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 id="modal-group-title" class="text-base font-bold text-slate-900">
+        <h2 id="modal-group-title" class="text-base font-bold text-[var(--text)]">
           {editingGroupId ? 'แก้ไข Passion Group' : 'เพิ่ม Passion Group'}
         </h2>
         <button
           onclick={() => (showGroupModal = false)}
-          class="rounded p-1 text-slate-400 hover:text-slate-700"
+          class="rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
           aria-label="ปิด Modal"
         >
           <X size={16} />
@@ -913,8 +849,8 @@
         class="mt-4 space-y-3.5"
       >
         <div>
-          <label for="group-name" class="block text-xs font-semibold text-slate-700">
-            ชื่อกลุ่ม <span class="text-orange-600">*</span>
+          <label for="group-name" class="block text-xs font-semibold text-[var(--text-secondary)]">
+            ชื่อกลุ่ม <span class="text-[var(--accent-ink)]">*</span>
           </label>
           <input
             id="group-name"
@@ -922,12 +858,12 @@
             type="text"
             placeholder="เช่น AI Club, Game Dev"
             required
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label for="group-owner" class="block text-xs font-semibold text-slate-700">
+          <label for="group-owner" class="block text-xs font-semibold text-[var(--text-secondary)]">
             ชื่อผู้ดูแล
           </label>
           <input
@@ -935,12 +871,12 @@
             bind:value={groupOwner}
             type="text"
             placeholder="เช่น Techasit"
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label for="group-url" class="block text-xs font-semibold text-slate-700">
+          <label for="group-url" class="block text-xs font-semibold text-[var(--text-secondary)]">
             ลิงก์กลุ่ม (Discord / LINE / FB)
           </label>
           <input
@@ -948,12 +884,12 @@
             bind:value={groupUrl}
             type="url"
             placeholder="https://..."
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label for="group-desc" class="block text-xs font-semibold text-slate-700">
+          <label for="group-desc" class="block text-xs font-semibold text-[var(--text-secondary)]">
             รายละเอียด
           </label>
           <textarea
@@ -961,7 +897,7 @@
             bind:value={groupDescription}
             rows={3}
             placeholder="รายละเอียดกลุ่มสั้นๆ..."
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           ></textarea>
         </div>
 
@@ -969,14 +905,14 @@
           <button
             type="button"
             onclick={() => (showGroupModal = false)}
-            class="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            class="rounded-lg border border-[var(--border)] px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg)]"
           >
             ยกเลิก
           </button>
           <button
             type="submit"
             disabled={submittingGroup}
-            class="rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-50"
+            class="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
           >
             {#if submittingGroup}
               กำลังบันทึก...
@@ -1001,15 +937,15 @@
     aria-labelledby="modal-service-title"
   >
     <div
-      class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+      class="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl"
     >
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 id="modal-service-title" class="text-base font-bold text-slate-900">
+        <h2 id="modal-service-title" class="text-base font-bold text-[var(--text)]">
           {editingServiceId ? 'แก้ไขบริการ' : 'เพิ่มบริการใหม่'}
         </h2>
         <button
           onclick={() => (showServiceModal = false)}
-          class="rounded p-1 text-slate-400 hover:text-slate-700"
+          class="rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
           aria-label="ปิด Modal"
         >
           <X size={16} />
@@ -1024,8 +960,8 @@
         class="mt-4 space-y-3.5"
       >
         <div>
-          <label for="service-name" class="block text-xs font-semibold text-slate-700">
-            ชื่อบริการ <span class="text-orange-600">*</span>
+          <label for="service-name" class="block text-xs font-semibold text-[var(--text-secondary)]">
+            ชื่อบริการ <span class="text-[var(--accent-ink)]">*</span>
           </label>
           <input
             id="service-name"
@@ -1033,17 +969,17 @@
             type="text"
             placeholder="ชื่อระบบ เช่น JupyterHub"
             required
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="service-type" class="block text-xs font-semibold text-slate-700">ประเภท</label>
+            <label for="service-type" class="block text-xs font-semibold text-[var(--text-secondary)]">ประเภท</label>
             <select
               id="service-type"
               bind:value={serviceType}
-              class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-orange-500 focus:outline-none"
+              class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
             >
               <option>Web app</option>
               <option>Backend</option>
@@ -1053,11 +989,11 @@
           </div>
 
           <div>
-            <label for="service-status" class="block text-xs font-semibold text-slate-700">สถานะ</label>
+            <label for="service-status" class="block text-xs font-semibold text-[var(--text-secondary)]">สถานะ</label>
             <select
               id="service-status"
               bind:value={serviceStatus}
-              class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-orange-500 focus:outline-none"
+              class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
             >
               <option>พร้อมใช้งาน</option>
               <option>กำลังพัฒนา</option>
@@ -1067,7 +1003,7 @@
         </div>
 
         <div>
-          <label for="service-url" class="block text-xs font-semibold text-slate-700">
+          <label for="service-url" class="block text-xs font-semibold text-[var(--text-secondary)]">
             URL ปลายทาง
           </label>
           <input
@@ -1075,13 +1011,13 @@
             bind:value={serviceUrl}
             type="url"
             placeholder="https://..."
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           />
         </div>
 
         <div>
-          <label for="service-desc" class="block text-xs font-semibold text-slate-700">
-            รายละเอียด <span class="text-orange-600">*</span>
+          <label for="service-desc" class="block text-xs font-semibold text-[var(--text-secondary)]">
+            รายละเอียด <span class="text-[var(--accent-ink)]">*</span>
           </label>
           <textarea
             id="service-desc"
@@ -1089,7 +1025,7 @@
             rows={3}
             placeholder="รายละเอียดบริการ..."
             required
-            class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           ></textarea>
         </div>
 
@@ -1097,14 +1033,14 @@
           <button
             type="button"
             onclick={() => (showServiceModal = false)}
-            class="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            class="rounded-lg border border-[var(--border)] px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg)]"
           >
             ยกเลิก
           </button>
           <button
             type="submit"
             disabled={submittingService}
-            class="rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-50"
+            class="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
           >
             {#if submittingService}
               กำลังบันทึก...
