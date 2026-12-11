@@ -377,12 +377,37 @@
         </a>
       </div>
 
-      <nav class="flex items-center gap-3 text-sm">
+      <nav class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+        <a
+          href="/admin/hero"
+          class="text-slate-600 transition hover:text-orange-600 font-medium"
+        >
+          Hero Slider
+        </a>
+        <a
+          href="/admin/news"
+          class="text-slate-600 transition hover:text-orange-600 font-medium"
+        >
+          ข่าวสาร
+        </a>
+        <a
+          href="/admin/staff"
+          class="text-slate-600 transition hover:text-orange-600 font-medium"
+        >
+          บุคลากร
+        </a>
+        <a
+          href="/admin/settings"
+          class="text-slate-600 transition hover:text-orange-600 font-medium"
+        >
+          ตั้งค่าเว็บ
+        </a>
+        <div class="hidden h-4 w-px bg-slate-200 sm:block"></div>
         <a
           href="/"
           class="text-slate-600 transition hover:text-orange-600 font-medium"
         >
-          ← หน้า Hub
+          ← หน้าเว็บหลัก
         </a>
         <a
           href="/passion-group"

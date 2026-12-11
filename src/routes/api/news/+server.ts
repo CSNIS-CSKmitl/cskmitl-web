@@ -1,0 +1,83 @@
+import { json } from "@sveltejs/kit";
+import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { mapNewsArticle, sanitizeFilterValue } from "$lib/server/cms";
+import type { RequestHandler } from "./$types";
+
+export const GET: RequestHandler = async ({ request, url }) => {
+  try {
+    const pb = pbFromRequest(request);
+    const all = url.searchParams.get("all") === "1" && Boolean(await adminActorId(pb));
+    const category = url.searchParams.get("category")?.trim() || "";
+
+    const filters: string[] = [];
+    if (!all) filters.push("is_published = true");
+    if (category && category !== "ทั้งหมด") {
+      filters.push(`category = "${sanitizeFilterValue(category)}"`);
+    }
+
+    const records = await pb.collection("news").getFullList({
+      sort: "-is_pinned,-published_at,-created",
+      ...(filters.length ? { filter: filters.join(" && ") } : {}),
+    });
+    return json(records.map(mapNewsArticle));
+  } catch {
+    return json([]);
+  }
+};
+
+export const POST: RequestHandler = async ({ request }) => {
+  const pb = pbFromRequest(request);
+  if (!pb.authStore.isValid) return json({ error: "Unauthorized" }, { status: 401 });
+  const actorId = await adminActorId(pb);
+  if (!actorId) return json({ error: "Admin role required" }, { status: 403 });
+
+  try {
+    const formData = await request.formData();
+    if (!formData.get("slug")) {
+      const title = String(formData.get("title") || "news");
+      const slug = `${title
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48)}-${Date.now().toString(36)}`;
+      formData.set("slug", slug || `news-${Date.now().toString(36)}`);
+    }
+    const record = await pb.collection("news").create(formData);
+    return json(mapNewsArticle(record));
+  } catch {
+    return json({ error: "Create failed" }, { status: 400 });
+  }
+};
+
+export const PATCH: RequestHandler = async ({ request }) => {
+  const pb = pbFromRequest(request);
+  if (!pb.authStore.isValid) return json({ error: "Unauthorized" }, { status: 401 });
+  const actorId = await adminActorId(pb);
+  if (!actorId) return json({ error: "Admin role required" }, { status: 403 });
+
+  try {
+    const formData = await request.formData();
+    const id = String(formData.get("id") || "");
+    if (!id) return json({ error: "Missing id" }, { status: 400 });
+    formData.delete("id");
+    const record = await pb.collection("news").update(id, formData);
+    return json(mapNewsArticle(record));
+  } catch {
+    return json({ error: "Update failed" }, { status: 400 });
+  }
+};
+
+export const DELETE: RequestHandler = async ({ request }) => {
+  const pb = pbFromRequest(request);
+  if (!pb.authStore.isValid) return json({ error: "Unauthorized" }, { status: 401 });
+  const actorId = await adminActorId(pb);
+  if (!actorId) return json({ error: "Admin role required" }, { status: 403 });
+
+  try {
+    const { id } = await request.json();
+    await pb.collection("news").delete(id);
+    return json({ ok: true });
+  } catch {
+    return json({ error: "Delete failed" }, { status: 400 });
+  }
+};

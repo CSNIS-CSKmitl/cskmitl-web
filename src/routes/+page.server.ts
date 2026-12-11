@@ -1,0 +1,41 @@
+import type { PageServerLoad } from "./$types";
+import { mapHeroSlide, mapNewsArticle } from "$lib/server/cms";
+
+export const load: PageServerLoad = async ({ locals }) => {
+  const pb = locals.pb;
+
+  const [slides, news, services, passionGroups] = await Promise.all([
+    pb
+      .collection("hero_slides")
+      .getFullList({ filter: "is_active = true", sort: "order,-created" })
+      .then((res) => res.map(mapHeroSlide))
+      .catch(() => []),
+    pb
+      .collection("news")
+      .getList(1, 6, {
+        filter: "is_published = true",
+        sort: "-is_pinned,-published_at,-created",
+      })
+      .then((res) => res.items.map(mapNewsArticle))
+      .catch(() => []),
+    pb
+      .collection("services")
+      .getList(1, 4, { sort: "-created" })
+      .then((res) => ({ items: res.items as unknown as any[], total: res.totalItems }))
+      .catch(() => ({ items: [] as any[], total: 0 })),
+    pb
+      .collection("passion_groups")
+      .getList(1, 4, { sort: "-created" })
+      .then((res) => ({ items: res.items, total: res.totalItems }))
+      .catch(() => ({ items: [], total: 0 })),
+  ]);
+
+  return {
+    slides,
+    news,
+    servicesCount: services.total,
+    featuredServices: services.items,
+    passionGroupsCount: passionGroups.total,
+    featuredGroups: passionGroups.items,
+  };
+};
