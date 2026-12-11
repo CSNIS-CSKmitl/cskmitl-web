@@ -98,7 +98,10 @@
       showModal = false;
       await loadPopups();
     } else {
-      message = 'บันทึก Popup ไม่สำเร็จ กรุณาตรวจสอบข้อมูล';
+      const errData = await res.json().catch(() => ({}));
+      message = errData?.error
+        ? `บันทึก Popup ไม่สำเร็จ: ${errData.error}`
+        : 'บันทึก Popup ไม่สำเร็จ กรุณาตรวจสอบข้อมูล';
     }
   }
 

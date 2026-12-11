@@ -26,8 +26,9 @@ export const POST: RequestHandler = async ({ request }) => {
     const formData = await request.formData();
     const record = await pb.collection("popups").create(formData);
     return json(mapAnnouncementPopup(record));
-  } catch {
-    return json({ error: "Create failed" }, { status: 400 });
+  } catch (err: any) {
+    const detail = err?.response?.message || err?.message || "Create failed";
+    return json({ error: detail }, { status: err?.status || 400 });
   }
 };
 
@@ -44,8 +45,9 @@ export const PATCH: RequestHandler = async ({ request }) => {
     formData.delete("id");
     const record = await pb.collection("popups").update(id, formData);
     return json(mapAnnouncementPopup(record));
-  } catch {
-    return json({ error: "Update failed" }, { status: 400 });
+  } catch (err: any) {
+    const detail = err?.response?.message || err?.message || "Update failed";
+    return json({ error: detail }, { status: err?.status || 400 });
   }
 };
 
