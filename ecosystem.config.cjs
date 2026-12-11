@@ -7,7 +7,7 @@ module.exports = {
       cwd: __dirname,
       script: "server.js",
       node_args: "--env-file=" + path.join(__dirname, ".env"),
-      env: { NODE_ENV: "production", PORT: "3000" },
+      env: { NODE_ENV: "production", PORT: "3000", BODY_SIZE_LIMIT: "20971520" },
       time: true,
     },
   ],
