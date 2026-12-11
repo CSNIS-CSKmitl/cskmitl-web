@@ -22,10 +22,17 @@
     return { days, hours, minutes, seconds, expired: false };
   }
 
+  const DISMISS_TTL_MS = 24 * 60 * 60 * 1000;
+
   onMount(() => {
     if (!popup) return;
-    const key = `popup_dismissed_${popup.id}`;
-    if (sessionStorage.getItem(key)) return;
+    const key = `popup_dismissed_${popup.id}_${popup.updated || ''}`;
+    try {
+      const dismissedAt = Number(localStorage.getItem(key) || '0');
+      if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return;
+    } catch {
+      // ignore storage errors
+    }
     visible = true;
 
     if (!popup.countdown_target) return;
@@ -40,7 +47,14 @@
 
   function close() {
     if (popup) {
-      sessionStorage.setItem(`popup_dismissed_${popup.id}`, '1');
+      try {
+        localStorage.setItem(
+          `popup_dismissed_${popup.id}_${popup.updated || ''}`,
+          String(Date.now())
+        );
+      } catch {
+        // ignore storage errors
+      }
     }
     visible = false;
   }
