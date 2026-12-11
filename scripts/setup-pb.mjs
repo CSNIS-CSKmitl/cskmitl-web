@@ -14,15 +14,28 @@ if (!PB_ADMIN_EMAIL || !PB_ADMIN_PASSWORD) {
 
 const pb = new PocketBase(PB_URL);
 
+const adminRule =
+  '@request.auth.id != "" && (' +
+  '@request.auth.email = "log@cskmitl.com" || ' +
+  '@request.auth.user_type.id ?= "000000000000000" || ' +
+  '@request.auth.user_type.id ?= "000000000000005" || ' +
+  '@request.auth.user_type.id ?= "000000000000009" || ' +
+  '@request.auth.user_type.id ?= "000000000000010" || ' +
+  '@request.auth.user_type.type ?= "admin" || ' +
+  '@request.auth.user_type.type ?= "superadmin" || ' +
+  '@request.auth.user_type.type ?= "super_admin" || ' +
+  '@request.auth.user_type.type ?= "head" || ' +
+  '@request.auth.user_type.type ?= "reporter")';
+
 const collections = [
   {
     name: "hero_slides",
     type: "base",
-    listRule: "",
-    viewRule: "",
-    createRule: "@request.auth.id != ''",
-    updateRule: "@request.auth.id != ''",
-    deleteRule: "@request.auth.id != ''",
+    listRule: `is_active = true || (${adminRule})`,
+    viewRule: `is_active = true || (${adminRule})`,
+    createRule: adminRule,
+    updateRule: adminRule,
+    deleteRule: adminRule,
     fields: [
       { name: "title", type: "text", required: true },
       { name: "subtitle", type: "text", required: false },
@@ -43,11 +56,11 @@ const collections = [
   {
     name: "news",
     type: "base",
-    listRule: "",
-    viewRule: "",
-    createRule: "@request.auth.id != ''",
-    updateRule: "@request.auth.id != ''",
-    deleteRule: "@request.auth.id != ''",
+    listRule: `is_published = true || (${adminRule})`,
+    viewRule: `is_published = true || (${adminRule})`,
+    createRule: adminRule,
+    updateRule: adminRule,
+    deleteRule: adminRule,
     fields: [
       { name: "title", type: "text", required: true },
       { name: "slug", type: "text", required: true },
@@ -76,11 +89,11 @@ const collections = [
   {
     name: "staff",
     type: "base",
-    listRule: "",
-    viewRule: "",
-    createRule: "@request.auth.id != ''",
-    updateRule: "@request.auth.id != ''",
-    deleteRule: "@request.auth.id != ''",
+    listRule: `is_active = true || (${adminRule})`,
+    viewRule: `is_active = true || (${adminRule})`,
+    createRule: adminRule,
+    updateRule: adminRule,
+    deleteRule: adminRule,
     fields: [
       { name: "name", type: "text", required: true },
       { name: "name_en", type: "text", required: false },
@@ -112,9 +125,9 @@ const collections = [
     type: "base",
     listRule: "",
     viewRule: "",
-    createRule: "@request.auth.id != ''",
-    updateRule: "@request.auth.id != ''",
-    deleteRule: "@request.auth.id != ''",
+    createRule: adminRule,
+    updateRule: adminRule,
+    deleteRule: adminRule,
     fields: [
       { name: "site_name", type: "text", required: false },
       { name: "site_subtitle", type: "text", required: false },
@@ -138,11 +151,11 @@ const collections = [
   {
     name: "popups",
     type: "base",
-    listRule: "",
-    viewRule: "",
-    createRule: "@request.auth.id != ''",
-    updateRule: "@request.auth.id != ''",
-    deleteRule: "@request.auth.id != ''",
+    listRule: `is_active = true || (${adminRule})`,
+    viewRule: `is_active = true || (${adminRule})`,
+    createRule: adminRule,
+    updateRule: adminRule,
+    deleteRule: adminRule,
     fields: [
       { name: "title", type: "text", required: true },
       { name: "subtitle", type: "text", required: false },
@@ -179,14 +192,18 @@ async function main() {
     const found = existingByName.get(col.name);
     if (found) {
       const hasCreated = (found.fields || []).some((f) => f.name === "created");
-      if (!hasCreated) {
-        await pb.collections.update(found.id, {
-          fields: [...(found.fields || []), ...autodateFields],
-        });
-        console.log(`↻ อัปเดต Collection "${col.name}" เพิ่ม created/updated แล้ว`);
-      } else {
-        console.log(`✓ Collection "${col.name}" มีอยู่แล้ว (ข้าม)`);
-      }
+      const nextFields = hasCreated
+        ? found.fields
+        : [...(found.fields || []), ...autodateFields];
+      await pb.collections.update(found.id, {
+        fields: nextFields,
+        listRule: col.listRule,
+        viewRule: col.viewRule,
+        createRule: col.createRule,
+        updateRule: col.updateRule,
+        deleteRule: col.deleteRule,
+      });
+      console.log(`↻ อัปเดต Collection "${col.name}" (rules${hasCreated ? "" : " + created/updated"}) แล้ว`);
       continue;
     }
     await pb.collections.create({
