@@ -129,7 +129,7 @@
       {/if}
     </div>
 
-    <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+    <div class="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
       <div>
         <h2 class="text-base font-semibold text-[var(--text)]">แผนที่และการเดินทาง</h2>
         <p class="mt-1 text-xs text-[var(--text-secondary)]">
@@ -138,7 +138,7 @@
       </div>
 
       {#if settings?.contact_map_url}
-        <div class="mt-4 space-y-4">
+        <div class="mt-5 flex flex-1 flex-col justify-between gap-4">
           {#if settings.contact_map_url.includes('google.com/maps/embed')}
             <iframe
               src={settings.contact_map_url}
@@ -146,6 +146,18 @@
               class="h-64 w-full rounded-xl border border-[var(--border)]"
               loading="lazy"
             ></iframe>
+          {:else}
+            <div class="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-8 text-center">
+              <div class="mb-3 grid size-12 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+                <MapPin size={22} />
+              </div>
+              <p class="text-sm font-medium text-[var(--text)]">ดูตำแหน่งที่ตั้งบน Google Maps</p>
+              {#if settings?.contact_address}
+                <p class="mt-1 max-w-xs text-xs text-[var(--text-muted)]">
+                  {settings.contact_address}
+                </p>
+              {/if}
+            </div>
           {/if}
           <a
             href={settings.contact_map_url}
