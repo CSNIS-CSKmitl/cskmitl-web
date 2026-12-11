@@ -8,7 +8,6 @@
     Newspaper,
     Layers,
     Users,
-    Building2,
     Pin,
     Calendar,
     ArrowUpRight
@@ -198,47 +197,6 @@
               {/each}
             </div>
           {/if}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Brief About Department -->
-  <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
-      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-        <div class="max-w-2xl space-y-3">
-          <div class="inline-flex items-center gap-2 text-xs font-medium text-[var(--accent-ink)]">
-            <Building2 size={15} />
-            <span>เกี่ยวกับภาควิชา</span>
-          </div>
-          <h2 class="text-2xl font-semibold text-[var(--text)]">
-            {settings?.about_title || settings?.site_name || 'ภาควิชาวิทยาการคอมพิวเตอร์ สจล.'}
-          </h2>
-          {#if settings?.about_vision}
-            <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
-              {settings.about_vision}
-            </p>
-          {:else}
-            <p class="text-sm text-[var(--text-muted)]">
-              ดูรายละเอียดเกี่ยวกับภาควิชา วิสัยทัศน์ และรายชื่อคณาจารย์และบุคลากร
-            </p>
-          {/if}
-        </div>
-        <div class="flex shrink-0 flex-wrap gap-3">
-          <a
-            href="/about"
-            class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-          >
-            <span>เกี่ยวกับภาค & บุคลากร</span>
-            <ArrowRight size={16} />
-          </a>
-          <a
-            href="/contact"
-            class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--raised)]"
-          >
-            <span>ติดต่อภาควิชา</span>
-          </a>
         </div>
       </div>
     </div>
