@@ -300,7 +300,17 @@
         <div
           class="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[var(--border)] pt-5 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center"
         >
-          <span>© {new Date().getFullYear()} {settings?.site_name || 'CS KMITL'}</span>
+          <span>
+            © {new Date().getFullYear()} {settings?.site_name || 'CS KMITL'} ·
+            <a
+              href="https://github.com/techasit5415"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[var(--text)] hover:underline"
+            >
+              นาย เตชสิทธิ์ วาณิชภัทรกุล
+            </a>
+          </span>
           <span class="font-mono">v{version}</span>
         </div>
       </div>
