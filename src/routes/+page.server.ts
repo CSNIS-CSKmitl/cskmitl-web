@@ -24,8 +24,11 @@ export const load: PageServerLoad = async ({ locals }) => {
       .then((res) => ({ items: res.items as unknown as any[], total: res.totalItems }))
       .catch(() => ({ items: [] as any[], total: 0 })),
     pb
-      .collection("passion_groups")
-      .getList(1, 4, { sort: "-created" })
+      .collection("passion_group")
+      .getList(1, 4, {
+        filter: 'id != "7uhcfkj5an632r8" && id != "000000000000006"',
+        sort: "-created",
+      })
       .then((res) => ({ items: res.items, total: res.totalItems }))
       .catch(() => ({ items: [], total: 0 })),
   ]);

@@ -38,9 +38,9 @@ export const GET: RequestHandler = async ({ request, url }) => {
       .then((res) => res.items.map(mapStaffMember))
       .catch(() => []),
     pb
-      .collection("passion_groups")
+      .collection("passion_group")
       .getList(1, 20, {
-        filter: `name ~ "${safeQ}" || description ~ "${safeQ}"`,
+        filter: `id != "7uhcfkj5an632r8" && id != "000000000000006" && (name ~ "${safeQ}" || description ~ "${safeQ}")`,
         sort: "-created",
       })
       .then((res) => res.items)
