@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Search, ArrowUpRight, Users, Loader2 } from '@lucide/svelte';
+  import { Search, ArrowUpRight, Users } from '@lucide/svelte';
+  import Skeleton from '$lib/components/Skeleton.svelte';
 
   let groups = $state<any[]>([]);
   let loading = $state(true);
@@ -89,10 +90,7 @@
 
   <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
     {#if loading}
-      <div class="flex min-h-[250px] flex-col items-center justify-center">
-        <Loader2 class="size-6 animate-spin text-[var(--accent)]" />
-        <p class="mt-3 text-xs text-[var(--text-muted)]">กำลังโหลด...</p>
-      </div>
+      <Skeleton count={6} variant="card" />
     {:else if filteredGroups.length === 0}
       <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] py-14 text-center">
         <div class="mx-auto mb-3 grid size-10 place-items-center rounded-xl bg-[var(--raised)] text-[var(--text-muted)]">

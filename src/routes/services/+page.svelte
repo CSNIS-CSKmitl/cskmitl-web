@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { Search } from "@lucide/svelte";
   import ServiceCard from "$lib/components/ServiceCard.svelte";
+  import Skeleton from "$lib/components/Skeleton.svelte";
 
   let services = $state<any[]>([]);
   let loading = $state(true);
@@ -86,9 +87,7 @@
   <!-- Services Grid -->
   <section aria-label="รายการบริการ">
     {#if loading}
-      <div class="rounded-xl border border-dashed border-[var(--border)] p-12 text-center text-xs text-[var(--text-muted)]">
-        กำลังโหลดรายการบริการ...
-      </div>
+      <Skeleton count={6} variant="card" />
     {:else if shown.length === 0}
       <div class="rounded-xl border border-dashed border-[var(--border)] p-12 text-center text-xs text-[var(--text-muted)]">
         ไม่พบบริการที่ตรงกับเงื่อนไขการค้นหา

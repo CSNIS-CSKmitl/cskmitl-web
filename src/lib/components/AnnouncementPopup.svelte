@@ -52,12 +52,12 @@
 
 {#if visible && popup}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-label={popup.title}
   >
-    <div class="relative w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+    <div class="animate-modal-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
       <button
         type="button"
         onclick={close}

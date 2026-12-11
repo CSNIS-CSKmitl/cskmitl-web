@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
+  import Skeleton from '$lib/components/Skeleton.svelte';
   import type { SiteSettings } from '$lib/types';
   import { Loader2, Save, CheckCircle2 } from '@lucide/svelte';
 
@@ -76,9 +77,7 @@
 
   <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
     {#if loading}
-      <div class="flex min-h-[40vh] items-center justify-center">
-        <Loader2 class="size-6 animate-spin text-[var(--accent)]" />
-      </div>
+      <Skeleton count={6} variant="form" />
     {:else if !authorized}
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
         <p class="text-sm text-[var(--text-secondary)]">กรุณาเข้าสู่ระบบ Admin ก่อนตั้งค่าเว็บไซต์</p>

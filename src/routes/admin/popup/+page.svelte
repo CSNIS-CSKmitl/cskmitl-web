@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
+  import Skeleton from '$lib/components/Skeleton.svelte';
   import type { AnnouncementPopup } from '$lib/types';
   import { Plus, Pencil, Trash2, X, Loader2, Clock, Bell } from '@lucide/svelte';
 
@@ -125,9 +126,7 @@
 
   <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
     {#if loading}
-      <div class="flex min-h-[40vh] items-center justify-center">
-        <Loader2 class="size-6 animate-spin text-[var(--accent)]" />
-      </div>
+      <Skeleton count={3} variant="card" />
     {:else if !authorized}
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
         <p class="text-sm text-[var(--text-secondary)]">กรุณาเข้าสู่ระบบ Admin ก่อนจัดการข้อมูล</p>
@@ -219,8 +218,8 @@
 </div>
 
 {#if showModal}
-  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
-    <div class="my-8 w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
+  <div class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+    <div class="animate-modal-in my-8 w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-base font-semibold">{editingId ? 'แก้ไข Popup' : 'เพิ่ม Popup ใหม่'}</h2>
         <button type="button" onclick={() => (showModal = false)} class="text-[var(--text-muted)]">

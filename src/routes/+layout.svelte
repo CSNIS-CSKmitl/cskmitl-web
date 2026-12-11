@@ -1,7 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { ModeWatcher, toggleMode, mode } from 'mode-watcher';
-  import { page } from '$app/state';
+  import { page, navigating } from '$app/state';
   import { goto } from '$app/navigation';
   import { version } from '$app/environment';
   import {
@@ -47,6 +47,12 @@
 </script>
 
 <ModeWatcher />
+
+{#if navigating.to}
+  <div class="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-[var(--accent-soft)]">
+    <div class="animate-nav-progress h-full w-2/3 bg-[var(--accent)]"></div>
+  </div>
+{/if}
 
 {#if isAdminRoute}
   {@render children()}

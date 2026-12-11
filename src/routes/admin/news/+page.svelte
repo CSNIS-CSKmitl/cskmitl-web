@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
+  import Skeleton from '$lib/components/Skeleton.svelte';
   import { formatThaiDate } from '$lib/utils/sanitize';
   import type { NewsArticle } from '$lib/types';
   import { Plus, Pencil, Trash2, X, Loader2, Pin } from '@lucide/svelte';
@@ -118,9 +119,7 @@
 
   <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
     {#if loading}
-      <div class="flex min-h-[40vh] items-center justify-center">
-        <Loader2 class="size-6 animate-spin text-[var(--accent)]" />
-      </div>
+      <Skeleton count={5} variant="list" />
     {:else if !authorized}
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
         <p class="text-sm text-[var(--text-secondary)]">กรุณาเข้าสู่ระบบ Admin ก่อนจัดการข้อมูล</p>
@@ -217,8 +216,8 @@
 </div>
 
 {#if showModal}
-  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
-    <div class="my-8 w-full max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
+  <div class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+    <div class="animate-modal-in my-8 w-full max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-base font-semibold">{editingId ? 'แก้ไขข่าวสาร' : 'เพิ่มข่าวสารใหม่'}</h2>
         <button type="button" onclick={() => (showModal = false)} class="text-[var(--text-muted)]">
