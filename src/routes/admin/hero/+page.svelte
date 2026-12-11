@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+  import ImageUpload from '$lib/components/ImageUpload.svelte';
   import type { HeroSlide } from '$lib/types';
   import { Plus, Pencil, Trash2, X, Loader2, Image } from '@lucide/svelte';
 
@@ -20,6 +21,7 @@
   let order = $state(0);
   let isActive = $state(true);
   let imageFile = $state<File | null>(null);
+  let currentImageUrl = $state('');
 
   onMount(async () => {
     const authRes = await fetch('/api/auth');
@@ -44,6 +46,7 @@
     order = slides.length + 1;
     isActive = true;
     imageFile = null;
+    currentImageUrl = '';
     showModal = true;
   }
 
@@ -56,6 +59,7 @@
     order = s.order;
     isActive = s.is_active;
     imageFile = null;
+    currentImageUrl = s.image_url || '';
     showModal = true;
   }
 
@@ -259,16 +263,8 @@
           </div>
         </div>
         <div>
-          <label class="mb-1 block font-medium">รูปภาพพื้นหลัง</label>
-          <input
-            type="file"
-            accept="image/*"
-            onchange={(e) => {
-              const target = e.currentTarget as HTMLInputElement;
-              imageFile = target.files?.[0] || null;
-            }}
-            class="w-full text-xs"
-          />
+          <label class="mb-1.5 block font-medium">รูปภาพพื้นหลัง</label>
+          <ImageUpload bind:file={imageFile} currentUrl={currentImageUrl} label="เลือกรูปภาพพื้นหลัง Hero" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button

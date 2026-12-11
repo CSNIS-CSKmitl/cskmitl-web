@@ -3,6 +3,7 @@
   import AdminNav from '$lib/components/AdminNav.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+  import ImageUpload from '$lib/components/ImageUpload.svelte';
   import { formatThaiDate } from '$lib/utils/sanitize';
   import type { NewsArticle } from '$lib/types';
   import { Plus, Pencil, Trash2, X, Loader2, Pin } from '@lucide/svelte';
@@ -24,6 +25,7 @@
   let isPinned = $state(false);
   let isPublished = $state(true);
   let coverFile = $state<File | null>(null);
+  let currentCoverUrl = $state('');
 
   const categories = ['ข่าวทั่วไป', 'กิจกรรม', 'ประชาสัมพันธ์', 'ประกาศรับสมัคร', 'ผลงานนักศึกษา'];
 
@@ -52,6 +54,7 @@
     isPinned = false;
     isPublished = true;
     coverFile = null;
+    currentCoverUrl = '';
     showModal = true;
   }
 
@@ -66,6 +69,7 @@
     isPinned = a.is_pinned;
     isPublished = a.is_published;
     coverFile = null;
+    currentCoverUrl = a.cover_url || '';
     showModal = true;
   }
 
@@ -251,7 +255,7 @@
           </div>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block font-medium">หมวดหมู่</label>
             <select
@@ -271,18 +275,11 @@
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             />
           </div>
-          <div>
-            <label class="mb-1 block font-medium">ภาพหน้าปก</label>
-            <input
-              type="file"
-              accept="image/*"
-              onchange={(e) => {
-                const target = e.currentTarget as HTMLInputElement;
-                coverFile = target.files?.[0] || null;
-              }}
-              class="w-full pt-1 text-xs"
-            />
-          </div>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block font-medium">ภาพหน้าปก</label>
+          <ImageUpload bind:file={coverFile} currentUrl={currentCoverUrl} label="เลือกรูปภาพหน้าปกข่าว" />
         </div>
 
         <div>

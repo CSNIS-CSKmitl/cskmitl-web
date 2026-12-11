@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+  import ImageUpload from '$lib/components/ImageUpload.svelte';
   import type { StaffMember } from '$lib/types';
   import { Plus, Pencil, Trash2, X, Loader2, UserRound } from '@lucide/svelte';
 
@@ -23,6 +24,7 @@
   let order = $state(0);
   let isActive = $state(true);
   let avatarFile = $state<File | null>(null);
+  let currentAvatarUrl = $state('');
 
   onMount(async () => {
     const authRes = await fetch('/api/auth');
@@ -50,6 +52,7 @@
     order = members.length + 1;
     isActive = true;
     avatarFile = null;
+    currentAvatarUrl = '';
     showModal = true;
   }
 
@@ -65,6 +68,7 @@
     order = m.order;
     isActive = m.is_active;
     avatarFile = null;
+    currentAvatarUrl = m.avatar_url || '';
     showModal = true;
   }
 
@@ -300,16 +304,8 @@
         </div>
 
         <div>
-          <label class="mb-1 block font-medium">รูปโปรไฟล์</label>
-          <input
-            type="file"
-            accept="image/*"
-            onchange={(e) => {
-              const target = e.currentTarget as HTMLInputElement;
-              avatarFile = target.files?.[0] || null;
-            }}
-            class="w-full text-xs"
-          />
+          <label class="mb-1.5 block font-medium">รูปโปรไฟล์</label>
+          <ImageUpload bind:file={avatarFile} currentUrl={currentAvatarUrl} label="เลือกรูปโปรไฟล์บุคลากร" />
         </div>
 
         <div class="flex justify-end gap-2 pt-2">

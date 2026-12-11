@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+  import ImageUpload from '$lib/components/ImageUpload.svelte';
   import type { AnnouncementPopup } from '$lib/types';
   import { Plus, Pencil, Trash2, X, Loader2, Clock, Bell } from '@lucide/svelte';
 
@@ -21,6 +22,7 @@
   let ctaUrl = $state('');
   let isActive = $state(true);
   let imageFile = $state<File | null>(null);
+  let currentImageUrl = $state('');
 
   onMount(async () => {
     const authRes = await fetch('/api/auth');
@@ -54,6 +56,7 @@
     ctaUrl = '';
     isActive = true;
     imageFile = null;
+    currentImageUrl = '';
     showModal = true;
   }
 
@@ -67,6 +70,7 @@
     ctaUrl = p.cta_url;
     isActive = p.is_active;
     imageFile = null;
+    currentImageUrl = p.image_url || '';
     showModal = true;
   }
 
@@ -293,16 +297,8 @@
         </div>
 
         <div>
-          <label class="mb-1 block font-medium">รูปภาพประกอบ (ไม่บังคับ)</label>
-          <input
-            type="file"
-            accept="image/*"
-            onchange={(e) => {
-              const target = e.currentTarget as HTMLInputElement;
-              imageFile = target.files?.[0] || null;
-            }}
-            class="w-full text-xs"
-          />
+          <label class="mb-1.5 block font-medium">รูปภาพประกอบ (ไม่บังคับ)</label>
+          <ImageUpload bind:file={imageFile} currentUrl={currentImageUrl} label="เลือกรูปภาพประกอบ Popup" />
         </div>
 
         <label class="inline-flex items-center gap-2 pt-1 font-medium">
