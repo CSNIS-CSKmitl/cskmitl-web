@@ -1,10 +1,10 @@
 import type { PageServerLoad } from "./$types";
-import { mapHeroSlide, mapNewsArticle } from "$lib/server/cms";
+import { mapAnnouncementPopup, mapHeroSlide, mapNewsArticle } from "$lib/server/cms";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const pb = locals.pb;
 
-  const [slides, news, services, passionGroups] = await Promise.all([
+  const [slides, news, services, passionGroups, popup] = await Promise.all([
     pb
       .collection("hero_slides")
       .getFullList({ filter: "is_active = true", sort: "order" })
@@ -31,6 +31,11 @@ export const load: PageServerLoad = async ({ locals }) => {
       })
       .then((res) => ({ items: res.items, total: res.totalItems }))
       .catch(() => ({ items: [], total: 0 })),
+    pb
+      .collection("popups")
+      .getList(1, 1, { filter: "is_active = true", sort: "-created" })
+      .then((res) => (res.items[0] ? mapAnnouncementPopup(res.items[0]) : null))
+      .catch(() => null),
   ]);
 
   return {
@@ -40,5 +45,6 @@ export const load: PageServerLoad = async ({ locals }) => {
     featuredServices: services.items,
     passionGroupsCount: passionGroups.total,
     featuredGroups: passionGroups.items,
+    popup,
   };
 };

@@ -1,5 +1,6 @@
 <script lang="ts">
   import HeroSlider from '$lib/components/HeroSlider.svelte';
+  import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
   import ServiceCard from '$lib/components/ServiceCard.svelte';
   import { formatThaiDate } from '$lib/utils/sanitize';
   import {
@@ -20,6 +21,8 @@
 <svelte:head>
   <title>{settings?.site_name || 'CS KMITL'} — ภาควิชาวิทยาการคอมพิวเตอร์ สจล.</title>
 </svelte:head>
+
+<AnnouncementPopup popup={data.popup} />
 
 <main>
   <!-- Hero Slider -->

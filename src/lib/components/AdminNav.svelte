@@ -6,6 +6,7 @@
     Image,
     Newspaper,
     Users,
+    Bell,
     Settings,
     ArrowLeft,
     Sun,
@@ -23,6 +24,7 @@
     { href: '/admin/hero', label: 'Hero Slider', icon: Image },
     { href: '/admin/news', label: 'ข่าวสาร', icon: Newspaper },
     { href: '/admin/staff', label: 'บุคลากร', icon: Users },
+    { href: '/admin/popup', label: 'Popup', icon: Bell },
     { href: '/admin/settings', label: 'ตั้งค่าเว็บไซต์', icon: Settings }
   ];
 

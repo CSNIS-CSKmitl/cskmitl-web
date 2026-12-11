@@ -1,5 +1,5 @@
 import type PocketBase from "pocketbase";
-import type { HeroSlide, NewsArticle, SiteSettings, StaffMember } from "$lib/types";
+import type { AnnouncementPopup, HeroSlide, NewsArticle, SiteSettings, StaffMember } from "$lib/types";
 
 export function pbFileUrl(collection: string, recordId: string, filename?: string): string {
   if (!filename) return "";
@@ -87,6 +87,23 @@ export async function getSiteSettings(pb: PocketBase): Promise<SiteSettings | nu
   } catch {
     return null;
   }
+}
+
+export function mapAnnouncementPopup(record: any): AnnouncementPopup {
+  return {
+    id: record.id,
+    title: record.title ?? "",
+    subtitle: record.subtitle ?? "",
+    image: record.image ?? "",
+    image_url: pbFileUrl("popups", record.id, record.image),
+    countdown_target: record.countdown_target ?? "",
+    countdown_label: record.countdown_label ?? "",
+    cta_text: record.cta_text ?? "",
+    cta_url: record.cta_url ?? "",
+    is_active: Boolean(record.is_active),
+    created: record.created ?? "",
+    updated: record.updated ?? "",
+  };
 }
 
 export function sanitizeFilterValue(value: string): string {

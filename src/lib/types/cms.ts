@@ -65,3 +65,18 @@ export interface SiteSettings {
   github_url: string;
   footer_note: string;
 }
+
+export interface AnnouncementPopup {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  image_url?: string;
+  countdown_target: string;
+  countdown_label: string;
+  cta_text: string;
+  cta_url: string;
+  is_active: boolean;
+  created: string;
+  updated: string;
+}

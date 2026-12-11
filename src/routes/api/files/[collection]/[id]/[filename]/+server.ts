@@ -1,7 +1,7 @@
 import type { RequestHandler } from "./$types";
 import { env } from "$env/dynamic/private";
 
-const ALLOWED_COLLECTIONS = new Set(["hero_slides", "news", "staff", "users"]);
+const ALLOWED_COLLECTIONS = new Set(["hero_slides", "news", "staff", "popups", "users"]);
 
 export const GET: RequestHandler = async ({ params, url, fetch }) => {
   const { collection, id, filename } = params;

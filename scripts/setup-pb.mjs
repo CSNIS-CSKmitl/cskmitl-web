@@ -135,6 +135,32 @@ const collections = [
       { name: "footer_note", type: "text", required: false },
     ],
   },
+  {
+    name: "popups",
+    type: "base",
+    listRule: "",
+    viewRule: "",
+    createRule: "@request.auth.id != ''",
+    updateRule: "@request.auth.id != ''",
+    deleteRule: "@request.auth.id != ''",
+    fields: [
+      { name: "title", type: "text", required: true },
+      { name: "subtitle", type: "text", required: false },
+      {
+        name: "image",
+        type: "file",
+        required: false,
+        maxSelect: 1,
+        maxSize: 10485760,
+        mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+      },
+      { name: "countdown_target", type: "date", required: false },
+      { name: "countdown_label", type: "text", required: false },
+      { name: "cta_text", type: "text", required: false },
+      { name: "cta_url", type: "text", required: false },
+      { name: "is_active", type: "bool", required: false },
+    ],
+  },
 ];
 
 const autodateFields = [
