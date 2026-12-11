@@ -10,12 +10,10 @@
     Moon,
     Menu,
     X,
-    ShieldCheck,
     MapPin,
     Phone,
     Mail
   } from '@lucide/svelte';
-  import SocialIcon from '$lib/components/SocialIcon.svelte';
 
   let { children, data } = $props();
 
@@ -54,107 +52,6 @@
   {@render children()}
 {:else}
   <div class="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)] antialiased">
-    <!-- Top Utility Bar -->
-    <div class="border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md">
-      <div class="mx-auto flex h-10 max-w-7xl items-center justify-between gap-4 px-4 text-xs sm:px-6">
-        <div class="hidden items-center gap-3 text-[var(--text-muted)] sm:flex">
-          {#if settings?.site_subtitle}
-            <span>{settings.site_subtitle}</span>
-          {/if}
-        </div>
-
-        <div class="flex flex-1 items-center justify-end gap-2 sm:flex-initial">
-          <!-- Search Form -->
-          <form onsubmit={handleSearch} class="relative flex items-center">
-            <Search
-              size={13}
-              class="pointer-events-none absolute left-2.5 text-[var(--text-muted)]"
-            />
-            <input
-              type="search"
-              bind:value={searchInput}
-              placeholder="ค้นหาข่าว, บริการ..."
-              aria-label="ค้นหา"
-              class="h-7 w-40 rounded-md border border-[var(--border)] bg-[var(--bg)] pl-7 pr-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all focus:w-56 focus:border-[var(--accent)] focus:outline-none sm:w-48"
-            />
-          </form>
-
-          <!-- Social Links (from site_settings) -->
-          <div class="hidden items-center gap-1 md:flex">
-            {#if settings?.facebook_url}
-              <a
-                href={settings.facebook_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                class="inline-flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--accent)]"
-              >
-                <SocialIcon name="facebook" size={14} />
-              </a>
-            {/if}
-            {#if settings?.youtube_url}
-              <a
-                href={settings.youtube_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                class="inline-flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--accent)]"
-              >
-                <SocialIcon name="youtube" size={14} />
-              </a>
-            {/if}
-            {#if settings?.instagram_url}
-              <a
-                href={settings.instagram_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                class="inline-flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--accent)]"
-              >
-                <SocialIcon name="instagram" size={14} />
-              </a>
-            {/if}
-            {#if settings?.github_url}
-              <a
-                href={settings.github_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                class="inline-flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--accent)]"
-              >
-                <SocialIcon name="github" size={14} />
-              </a>
-            {/if}
-          </div>
-
-          <span class="h-4 w-px bg-[var(--border)]"></span>
-
-          <!-- Light/Dark Toggle -->
-          <button
-            type="button"
-            onclick={toggleMode}
-            aria-label="สลับโหมดสี"
-            class="inline-flex size-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--text)]"
-          >
-            {#if mode.current === 'dark'}
-              <Sun size={14} />
-            {:else}
-              <Moon size={14} />
-            {/if}
-          </button>
-
-          <!-- Admin Link -->
-          <a
-            href="/admin"
-            class="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
-          >
-            <ShieldCheck size={13} />
-            <span class="hidden sm:inline">{data.user?.isAdmin ? 'Admin' : 'จัดการระบบ'}</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
     <!-- Main Navbar -->
     <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -184,19 +81,48 @@
           {/each}
         </nav>
 
-        <!-- Mobile Menu Button -->
-        <button
-          type="button"
-          onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
-          aria-label="เมนูนำทาง"
-          class="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--raised)] lg:hidden"
-        >
-          {#if mobileMenuOpen}
-            <X size={18} />
-          {:else}
-            <Menu size={18} />
-          {/if}
-        </button>
+        <!-- Search, Theme Toggle & Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <form onsubmit={handleSearch} class="relative hidden items-center sm:flex">
+            <Search
+              size={14}
+              class="pointer-events-none absolute left-2.5 text-[var(--text-muted)]"
+            />
+            <input
+              type="search"
+              bind:value={searchInput}
+              placeholder="ค้นหา..."
+              aria-label="ค้นหา"
+              class="h-8 w-36 rounded-lg border border-[var(--border)] bg-[var(--bg)] pl-8 pr-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all focus:w-48 focus:border-[var(--accent)] focus:outline-none"
+            />
+          </form>
+
+          <button
+            type="button"
+            onclick={toggleMode}
+            aria-label="สลับโหมดสี"
+            class="inline-flex size-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--text)]"
+          >
+            {#if mode.current === 'dark'}
+              <Sun size={15} />
+            {:else}
+              <Moon size={15} />
+            {/if}
+          </button>
+
+          <button
+            type="button"
+            onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
+            aria-label="เมนูนำทาง"
+            class="inline-flex size-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--raised)] lg:hidden"
+          >
+            {#if mobileMenuOpen}
+              <X size={18} />
+            {:else}
+              <Menu size={18} />
+            {/if}
+          </button>
+        </div>
       </div>
 
       <!-- Mobile Navigation Drawer -->
