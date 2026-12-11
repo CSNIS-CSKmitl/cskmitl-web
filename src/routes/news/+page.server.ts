@@ -6,7 +6,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     .collection("news")
     .getFullList({
       filter: "is_published = true",
-      sort: "-is_pinned,-published_at,-created",
+      sort: "-is_pinned,-published_at",
     })
     .then((res) => res.map(mapNewsArticle))
     .catch(() => []);

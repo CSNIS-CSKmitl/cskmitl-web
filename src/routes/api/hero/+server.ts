@@ -8,7 +8,7 @@ export const GET: RequestHandler = async ({ request, url }) => {
     const pb = pbFromRequest(request);
     const all = url.searchParams.get("all") === "1" && Boolean(await adminActorId(pb));
     const records = await pb.collection("hero_slides").getFullList({
-      sort: "order,-created",
+      sort: "order",
       ...(all ? {} : { filter: "is_active = true" }),
     });
     return json(records.map(mapHeroSlide));

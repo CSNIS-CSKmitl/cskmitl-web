@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ request, url }) => {
       .collection("news")
       .getList(1, 20, {
         filter: `is_published = true && (title ~ "${safeQ}" || summary ~ "${safeQ}" || category ~ "${safeQ}")`,
-        sort: "-published_at,-created",
+        sort: "-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
       .catch(() => []),

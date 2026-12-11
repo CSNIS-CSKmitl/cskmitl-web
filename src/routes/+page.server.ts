@@ -7,14 +7,14 @@ export const load: PageServerLoad = async ({ locals }) => {
   const [slides, news, services, passionGroups] = await Promise.all([
     pb
       .collection("hero_slides")
-      .getFullList({ filter: "is_active = true", sort: "order,-created" })
+      .getFullList({ filter: "is_active = true", sort: "order" })
       .then((res) => res.map(mapHeroSlide))
       .catch(() => []),
     pb
       .collection("news")
       .getList(1, 6, {
         filter: "is_published = true",
-        sort: "-is_pinned,-published_at,-created",
+        sort: "-is_pinned,-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
       .catch(() => []),

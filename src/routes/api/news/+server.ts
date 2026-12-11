@@ -16,7 +16,7 @@ export const GET: RequestHandler = async ({ request, url }) => {
     }
 
     const records = await pb.collection("news").getFullList({
-      sort: "-is_pinned,-published_at,-created",
+      sort: "-is_pinned,-published_at",
       ...(filters.length ? { filter: filters.join(" && ") } : {}),
     });
     return json(records.map(mapNewsArticle));

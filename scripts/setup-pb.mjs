@@ -137,19 +137,36 @@ const collections = [
   },
 ];
 
+const autodateFields = [
+  { name: "created", type: "autodate", onCreate: true, onUpdate: false },
+  { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
+];
+
 async function main() {
   console.log(`Connecting to PocketBase at ${PB_URL}...`);
   await pb.collection("_superusers").authWithPassword(PB_ADMIN_EMAIL, PB_ADMIN_PASSWORD);
 
   const existing = await pb.collections.getFullList();
-  const existingNames = new Set(existing.map((c) => c.name));
+  const existingByName = new Map(existing.map((c) => [c.name, c]));
 
   for (const col of collections) {
-    if (existingNames.has(col.name)) {
-      console.log(`✓ Collection "${col.name}" มีอยู่แล้ว (ข้าม)`);
+    const found = existingByName.get(col.name);
+    if (found) {
+      const hasCreated = (found.fields || []).some((f) => f.name === "created");
+      if (!hasCreated) {
+        await pb.collections.update(found.id, {
+          fields: [...(found.fields || []), ...autodateFields],
+        });
+        console.log(`↻ อัปเดต Collection "${col.name}" เพิ่ม created/updated แล้ว`);
+      } else {
+        console.log(`✓ Collection "${col.name}" มีอยู่แล้ว (ข้าม)`);
+      }
       continue;
     }
-    await pb.collections.create(col);
+    await pb.collections.create({
+      ...col,
+      fields: [...col.fields, ...autodateFields],
+    });
     console.log(`+ สร้าง Collection "${col.name}" สำเร็จ`);
   }
 
