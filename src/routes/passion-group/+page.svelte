@@ -57,12 +57,6 @@
           <span class="font-mono text-xs text-[var(--text-muted)]">
             {groups.length} กลุ่ม
           </span>
-          <a
-            href="/admin?tab=passion-group"
-            class="inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-3.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
-          >
-            + เพิ่ม Passion Group
-          </a>
         </div>
       </div>
 
