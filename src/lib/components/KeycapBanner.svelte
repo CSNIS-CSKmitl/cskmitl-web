@@ -7,16 +7,16 @@
 
   const keyMessages: Record<KeyId, { cmd: string; output: string }> = {
     ctrl: {
-      cmd: 'ctrl --focus "computer-science"',
-      output: 'วิทยาการคอมพิวเตอร์ สจล. · สร้างพื้นฐานที่แข็งแกร่งสู่นักพัฒนาตัวจริง'
+      cmd: 'ctrl --future',
+      output: 'CTRL your future · ภาควิชาวิทยาการคอมพิวเตอร์ สจล. สร้างพื้นฐานที่แข็งแกร่งสู่นักพัฒนาตัวจริง'
     },
     alt: {
-      cmd: 'alt --explore "passion-groups"',
-      output: 'ต่อยอดไอเดียผ่านชมรม แล็บวิจัย และโปรเจกต์ลงมือทำจริง'
+      cmd: 'alt --dream',
+      output: 'ALT your dream · ต่อยอดไอเดียผ่านชมรม Passion Groups แล็บวิจัย และโปรเจกต์ลงมือทำจริง'
     },
     run: {
-      cmd: 'run build("future")',
-      output: 'พร้อมก้าวสู่สายงาน Software, AI, Security และ Cloud'
+      cmd: 'shift --skills',
+      output: 'SHIFT up your skills · พัฒนาทักษะ Software, AI, Security และ Cloud ให้ก้าวหน้าอยู่เสมอ'
     }
   };
 
@@ -52,10 +52,10 @@
               ? 'translate-y-0.5 border-[var(--accent-ink)] bg-[var(--accent)] text-white shadow-[0_2px_0_0_var(--accent-ink)]'
               : 'border-[var(--accent-ink)] bg-[var(--accent)] text-white shadow-[0_5px_0_0_var(--accent-ink)] hover:-translate-y-0.5'}"
           >
-            Ctrl
+            CTRL
           </button>
           <span class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
-            your logic
+            your future
           </span>
         </div>
 
@@ -67,10 +67,10 @@
               ? 'translate-y-0.5 border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)] shadow-[0_2px_0_0_var(--border)]'
               : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] shadow-[0_5px_0_0_var(--border)] hover:-translate-y-0.5'}"
           >
-            Alt
+            ALT
           </button>
           <span class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
-            your vision
+            your dream
           </span>
         </div>
 
@@ -83,13 +83,13 @@
               : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] shadow-[0_5px_0_0_var(--border)] hover:-translate-y-0.5'}"
           >
             <span>⇧</span>
-            <span>Shift</span>
+            <span>SHIFT</span>
           </button>
           <span class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
-            into
+            up your
           </span>
           <code class="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-mono text-base font-medium sm:text-xl">
-            <span class="text-[var(--accent-ink)]">build</span><span class="text-[var(--text-muted)]">(</span><span class="text-[var(--positive)]">"future"</span><span class="text-[var(--text-muted)]">)</span>
+            <span class="text-[var(--accent-ink)]">skills</span><span class="text-[var(--text-muted)]">()</span>
           </code>
         </div>
       </div>
@@ -107,11 +107,14 @@
           </span>
         </div>
 
-        <div class="space-y-2 font-mono text-xs">
+        <div class="space-y-3 font-mono text-xs">
+          <p class="text-base font-semibold tracking-tight text-[var(--text)] font-sans">
+            “We develop, by developing”
+          </p>
           <p class="text-[var(--text-muted)]">
             <span class="text-[var(--accent)]">$</span> {keyMessages[activeKey].cmd}
           </p>
-          <p class="font-sans text-sm leading-relaxed text-[var(--text)]">
+          <p class="font-sans text-sm leading-relaxed text-[var(--text-secondary)]">
             {keyMessages[activeKey].output}
           </p>
         </div>
