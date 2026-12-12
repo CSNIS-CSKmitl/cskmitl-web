@@ -68,8 +68,11 @@
           </h2>
           <div class="grid gap-4 sm:grid-cols-2">
             {#each data.news as item (item.id)}
+              {@const isExt = item.slug.startsWith('http://') || item.slug.startsWith('https://')}
               <a
-                href={`/news/${item.slug}`}
+                href={isExt ? item.slug : `/news/${encodeURIComponent(item.slug)}`}
+                target={isExt ? '_blank' : undefined}
+                rel={isExt ? 'noopener noreferrer' : undefined}
                 class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]/40"
               >
                 <div class="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">

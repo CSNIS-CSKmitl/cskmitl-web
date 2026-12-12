@@ -25,6 +25,14 @@ export const GET: RequestHandler = async ({ request, url }) => {
   }
 };
 
+function sanitizeSlug(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}-]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
 export const POST: RequestHandler = async ({ request }) => {
   const pb = pbFromRequest(request);
   if (!pb.authStore.isValid) return json({ error: "Unauthorized" }, { status: 401 });
@@ -33,13 +41,12 @@ export const POST: RequestHandler = async ({ request }) => {
 
   try {
     const formData = await request.formData();
-    if (!formData.get("slug")) {
+    const rawSlug = String(formData.get("slug") || "").trim();
+    if (rawSlug) {
+      formData.set("slug", sanitizeSlug(rawSlug) || `news-${Date.now().toString(36)}`);
+    } else {
       const title = String(formData.get("title") || "news");
-      const slug = `${title
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 48)}-${Date.now().toString(36)}`;
+      const slug = `${sanitizeSlug(title).slice(0, 48)}-${Date.now().toString(36)}`;
       formData.set("slug", slug || `news-${Date.now().toString(36)}`);
     }
     const record = await pb.collection("news").create(formData);
@@ -60,6 +67,10 @@ export const PATCH: RequestHandler = async ({ request }) => {
     const id = String(formData.get("id") || "");
     if (!id) return json({ error: "Missing id" }, { status: 400 });
     formData.delete("id");
+    const rawSlug = String(formData.get("slug") || "").trim();
+    if (rawSlug) {
+      formData.set("slug", sanitizeSlug(rawSlug) || id);
+    }
     const record = await pb.collection("news").update(id, formData);
     return json(mapNewsArticle(record));
   } catch {

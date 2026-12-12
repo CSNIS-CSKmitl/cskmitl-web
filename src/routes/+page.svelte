@@ -67,8 +67,11 @@
     {:else}
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {#each data.news as item (item.id)}
+          {@const isExt = item.slug.startsWith('http://') || item.slug.startsWith('https://')}
           <a
-            href={`/news/${item.slug}`}
+            href={isExt ? item.slug : `/news/${encodeURIComponent(item.slug)}`}
+            target={isExt ? '_blank' : undefined}
+            rel={isExt ? 'noopener noreferrer' : undefined}
             class="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/40 hover:shadow-md"
           >
             <div class="aspect-video w-full overflow-hidden bg-[var(--raised)]">
