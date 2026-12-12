@@ -244,7 +244,7 @@
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">Slug URL (เว้นว่างเพื่อสร้างอัตโนมัติ)</label>
+            <label class="mb-1 block font-medium">ชื่อลิงก์ข่าว (Slug — เว้นว่างเพื่อสร้างอัตโนมัติ)</label>
             <input
               type="text"
               bind:value={slug}
