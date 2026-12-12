@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Terminal, Sparkles } from '@lucide/svelte';
+  import { Terminal } from '@lucide/svelte';
 
   type KeyId = 'ctrl' | 'alt' | 'run';
 
@@ -101,10 +101,6 @@
             <Terminal size={14} class="text-[var(--accent)]" />
             <span>cs-kmitl ~ zsh</span>
           </div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
-            <Sparkles size={10} />
-            กดปุ่มบนคีย์บอร์ดได้
-          </span>
         </div>
 
         <div class="space-y-3 font-mono text-xs">
