@@ -51,91 +51,98 @@
 </script>
 
 {#if visible && popup}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    onclick={(e) => {
+      if (e.target === e.currentTarget) close();
+    }}
+    class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
     role="dialog"
     aria-modal="true"
     aria-label={popup.title}
   >
-    <div class="animate-modal-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+    <div class="animate-modal-in relative flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
       <button
         type="button"
         onclick={close}
         aria-label="ปิดประกาศ"
-        class="absolute right-3 top-3 z-10 inline-flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition-colors hover:bg-black/75"
+        class="absolute right-3 top-3 z-20 inline-flex size-8 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/80"
       >
         <X size={16} />
       </button>
 
-      {#if popup.image_url}
-        <div class="aspect-video w-full overflow-hidden bg-[var(--raised)]">
-          <img src={popup.image_url} alt={popup.title} class="h-full w-full object-cover" />
-        </div>
-      {/if}
-
-      <div class="space-y-4 p-6">
-        <div>
-          <h2 class="text-xl font-bold leading-snug text-[var(--text)]">{popup.title}</h2>
-          {#if popup.subtitle}
-            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-              {popup.subtitle}
-            </p>
-          {/if}
-        </div>
-
-        {#if remaining}
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-            {#if popup.countdown_label}
-              <p class="mb-2.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--accent-ink)]">
-                <Clock size={13} />
-                <span>{popup.countdown_label}</span>
-              </p>
-            {/if}
-
-            {#if remaining.expired}
-              <p class="text-center text-sm font-semibold text-[var(--negative)]">หมดเขตแล้ว</p>
-            {:else}
-              <div class="grid grid-cols-4 gap-2 text-center tabular-nums">
-                <div class="rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]">
-                  <div class="text-2xl font-bold text-[var(--accent)]">{pad(remaining.days)}</div>
-                  <div class="text-[11px] text-[var(--text-muted)]">วัน</div>
-                </div>
-                <div class="rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]">
-                  <div class="text-2xl font-bold text-[var(--accent)]">{pad(remaining.hours)}</div>
-                  <div class="text-[11px] text-[var(--text-muted)]">ชั่วโมง</div>
-                </div>
-                <div class="rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]">
-                  <div class="text-2xl font-bold text-[var(--accent)]">{pad(remaining.minutes)}</div>
-                  <div class="text-[11px] text-[var(--text-muted)]">นาที</div>
-                </div>
-                <div class="rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]">
-                  <div class="text-2xl font-bold text-[var(--accent)]">{pad(remaining.seconds)}</div>
-                  <div class="text-[11px] text-[var(--text-muted)]">วินาที</div>
-                </div>
-              </div>
-            {/if}
+      <div class="flex-1 overflow-y-auto">
+        {#if popup.image_url}
+          <div class="w-full overflow-hidden bg-[var(--raised)]">
+            <img src={popup.image_url} alt={popup.title} class="max-h-60 w-full object-cover" />
           </div>
         {/if}
 
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onclick={close}
-            class="rounded-lg border border-[var(--border)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--raised)]"
-          >
-            ปิดหน้าต่าง
-          </button>
-          {#if popup.cta_text && popup.cta_url}
-            <a
-              href={popup.cta_url}
-              onclick={close}
-              class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              <span>{popup.cta_text}</span>
-              <ArrowUpRight size={14} />
-            </a>
+        <div class="space-y-4 p-5 sm:p-6">
+          <div>
+            <h2 class="pr-6 text-lg font-bold leading-snug text-[var(--text)] sm:text-xl">{popup.title}</h2>
+            {#if popup.subtitle}
+              <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
+                {popup.subtitle}
+              </p>
+            {/if}
+          </div>
+
+          {#if remaining}
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+              {#if popup.countdown_label}
+                <p class="mb-2.5 flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--accent-ink)]">
+                  <Clock size={13} />
+                  <span>{popup.countdown_label}</span>
+                </p>
+              {/if}
+
+              {#if remaining.expired}
+                <p class="text-center text-sm font-semibold text-[var(--negative)]">หมดเขตแล้ว</p>
+              {:else}
+                <div class="grid grid-cols-4 gap-2 text-center tabular-nums">
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                    <div class="text-xl font-bold text-[var(--accent)] sm:text-2xl">{pad(remaining.days)}</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">วัน</div>
+                  </div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                    <div class="text-xl font-bold text-[var(--accent)] sm:text-2xl">{pad(remaining.hours)}</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">ชั่วโมง</div>
+                  </div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                    <div class="text-xl font-bold text-[var(--accent)] sm:text-2xl">{pad(remaining.minutes)}</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">นาที</div>
+                  </div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                    <div class="text-xl font-bold text-[var(--accent)] sm:text-2xl">{pad(remaining.seconds)}</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">วินาที</div>
+                  </div>
+                </div>
+              {/if}
+            </div>
           {/if}
         </div>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3.5">
+        <button
+          type="button"
+          onclick={close}
+          class="rounded-lg border border-[var(--border)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--raised)]"
+        >
+          ปิดหน้าต่าง
+        </button>
+        {#if popup.cta_text && popup.cta_url}
+          <a
+            href={popup.cta_url}
+            onclick={close}
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <span>{popup.cta_text}</span>
+            <ArrowUpRight size={14} />
+          </a>
+        {/if}
       </div>
     </div>
   </div>
