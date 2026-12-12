@@ -1,5 +1,6 @@
 <script lang="ts">
   import HeroSlider from '$lib/components/HeroSlider.svelte';
+  import KeycapBanner from '$lib/components/KeycapBanner.svelte';
   import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
   import ServiceCard from '$lib/components/ServiceCard.svelte';
   import NewsCard from '$lib/components/NewsCard.svelte';
@@ -35,6 +36,9 @@
 <main>
   <!-- Hero Slider -->
   <HeroSlider slides={data.slides} badge={settings?.hero_badge || ''} />
+
+  <!-- Interactive Keycap Statement -->
+  <KeycapBanner />
 
   <!-- Latest News & Announcements -->
   <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
