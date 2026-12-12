@@ -9,6 +9,15 @@
 
 <svelte:head>
   <title>{article.title} — ข่าวสาร CS KMITL</title>
+  {#if article.summary}
+    <meta name="description" content={article.summary} />
+    <meta property="og:description" content={article.summary} />
+  {/if}
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content={article.title} />
+  {#if article.cover_url}
+    <meta property="og:image" content={article.cover_url} />
+  {/if}
 </svelte:head>
 
 <main class="mx-auto max-w-4xl px-4 py-10 sm:px-6">

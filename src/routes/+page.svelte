@@ -18,7 +18,18 @@
 </script>
 
 <svelte:head>
-  <title>{settings?.site_name || 'CS KMITL'} — ภาควิชาวิทยาการคอมพิวเตอร์ สจล.</title>
+  <title>{settings?.site_name || 'CS KMITL'} — {settings?.site_subtitle || 'ภาควิชาวิทยาการคอมพิวเตอร์ สจล.'}</title>
+  <meta
+    name="description"
+    content={settings?.about_vision || settings?.footer_note || 'เว็บไซต์หลักภาควิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง'}
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={`${settings?.site_name || 'CS KMITL'} — ${settings?.site_subtitle || 'ภาควิชาวิทยาการคอมพิวเตอร์ สจล.'}`} />
+  <meta
+    property="og:description"
+    content={settings?.about_vision || settings?.footer_note || 'เว็บไซต์หลักภาควิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง'}
+  />
+  <meta property="og:image" content="/logocs.png" />
 </svelte:head>
 
 <AnnouncementPopup popup={data.popup} />
