@@ -1,12 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
+  import AdminAuthGate from '$lib/components/AdminAuthGate.svelte';
+  import AdminModal from '$lib/components/AdminModal.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import ImageUpload from '$lib/components/ImageUpload.svelte';
   import { formatThaiDate } from '$lib/utils/sanitize';
   import type { NewsArticle } from '$lib/types';
-  import { Plus, Pencil, Trash2, X, Loader2, Pin } from '@lucide/svelte';
+  import { Plus, Pencil, Trash2, Pin } from '@lucide/svelte';
 
   let articles = $state<NewsArticle[]>([]);
   let loading = $state(true);
@@ -125,15 +127,7 @@
     {#if loading}
       <Skeleton count={5} variant="list" />
     {:else if !authorized}
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
-        <p class="text-sm text-[var(--text-secondary)]">กรุณาเข้าสู่ระบบ Admin ก่อนจัดการข้อมูล</p>
-        <a
-          href="/admin"
-          class="mt-4 inline-flex rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white"
-        >
-          ไปหน้าเข้าสู่ระบบ Admin
-        </a>
-      </div>
+      <AdminAuthGate />
     {:else}
       <div class="mb-6 flex items-center justify-between">
         <div>
@@ -219,17 +213,8 @@
   </main>
 </div>
 
-{#if showModal}
-  <div class="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-    <div class="animate-modal-in flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl sm:rounded-2xl">
-      <div class="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
-        <h2 class="text-base font-semibold">{editingId ? 'แก้ไขข่าวสาร' : 'เพิ่มข่าวสารใหม่'}</h2>
-        <button type="button" onclick={() => (showModal = false)} class="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--raised)]">
-          <X size={18} />
-        </button>
-      </div>
-
-      <form id="newsForm" onsubmit={saveArticle} class="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-xs">
+<AdminModal bind:open={showModal} title={editingId ? 'แก้ไขข่าวสาร' : 'เพิ่มข่าวสารใหม่'} size="xl" formId="newsForm" {saving}>
+  <form id="newsForm" onsubmit={saveArticle} class="space-y-4">
         {#if message}
           <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
         {/if}
@@ -307,25 +292,4 @@
         </div>
 
       </form>
-
-      <div class="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3 text-xs">
-        <button
-          type="button"
-          onclick={() => (showModal = false)}
-          class="rounded-lg border border-[var(--border)] px-4 py-2 font-medium"
-        >
-          ยกเลิก
-        </button>
-        <button
-          type="submit"
-          form="newsForm"
-          disabled={saving}
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
-        >
-          {#if saving}<Loader2 size={14} class="animate-spin" />{/if}
-          บันทึก
-        </button>
-      </div>
-    </div>
-  </div>
-{/if}
+</AdminModal>

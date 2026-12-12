@@ -2,14 +2,12 @@
   import HeroSlider from '$lib/components/HeroSlider.svelte';
   import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
   import ServiceCard from '$lib/components/ServiceCard.svelte';
-  import { formatThaiDate } from '$lib/utils/sanitize';
+  import NewsCard from '$lib/components/NewsCard.svelte';
   import {
     ArrowRight,
     Newspaper,
     Layers,
     Users,
-    Pin,
-    Calendar,
     ArrowUpRight
   } from '@lucide/svelte';
 
@@ -67,51 +65,7 @@
     {:else}
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {#each data.news as item (item.id)}
-          <a
-            href={`/news/${encodeURIComponent(item.slug.includes('/') ? item.id : item.slug)}`}
-            class="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/40 hover:shadow-md"
-          >
-            <div class="aspect-video w-full overflow-hidden bg-[var(--raised)]">
-              {#if item.cover_url}
-                <img
-                  src={item.cover_url}
-                  alt={item.title}
-                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              {:else}
-                <div class="flex h-full w-full items-center justify-center text-[var(--text-muted)]">
-                  <Newspaper size={28} />
-                </div>
-              {/if}
-            </div>
-            <div class="flex flex-1 flex-col p-5">
-              <div class="mb-2 flex items-center gap-2 text-xs">
-                {#if item.category}
-                  <span class="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent-ink)]">
-                    {item.category}
-                  </span>
-                {/if}
-                {#if item.is_pinned}
-                  <span class="inline-flex items-center gap-1 text-[var(--accent)]">
-                    <Pin size={12} />
-                    ปักหมุด
-                  </span>
-                {/if}
-              </div>
-              <h3 class="line-clamp-2 text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-                {item.title}
-              </h3>
-              {#if item.summary}
-                <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {item.summary}
-                </p>
-              {/if}
-              <div class="mt-auto flex items-center gap-1.5 pt-4 text-[11px] text-[var(--text-muted)]">
-                <Calendar size={12} />
-                <span>{formatThaiDate(item.published_at)}</span>
-              </div>
-            </div>
-          </a>
+          <NewsCard article={item} headingLevel="h3" />
         {/each}
       </div>
     {/if}

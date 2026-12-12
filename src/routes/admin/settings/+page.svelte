@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
+  import AdminAuthGate from '$lib/components/AdminAuthGate.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import type { SiteSettings } from '$lib/types';
@@ -79,15 +80,7 @@
     {#if loading}
       <Skeleton count={6} variant="form" />
     {:else if !authorized}
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
-        <p class="text-sm text-[var(--text-secondary)]">กรุณาเข้าสู่ระบบ Admin ก่อนตั้งค่าเว็บไซต์</p>
-        <a
-          href="/admin"
-          class="mt-4 inline-flex rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white"
-        >
-          ไปหน้าเข้าสู่ระบบ Admin
-        </a>
-      </div>
+      <AdminAuthGate message="กรุณาเข้าสู่ระบบ Admin ก่อนตั้งค่าเว็บไซต์" />
     {:else}
       <div class="mb-6">
         <h1 class="text-xl font-semibold text-[var(--text)]">ตั้งค่าเว็บไซต์และข้อมูลภาควิชา</h1>

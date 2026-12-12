@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import AdminNav from '$lib/components/AdminNav.svelte';
+  import AdminAuthGate from '$lib/components/AdminAuthGate.svelte';
+  import AdminModal from '$lib/components/AdminModal.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import ImageUpload from '$lib/components/ImageUpload.svelte';
   import type { HeroSlide } from '$lib/types';
-  import { Plus, Pencil, Trash2, X, Loader2, Image } from '@lucide/svelte';
+  import { Plus, Pencil, Trash2, Image } from '@lucide/svelte';
 
   let slides = $state<HeroSlide[]>([]);
   let loading = $state(true);
@@ -113,15 +115,7 @@
     {#if loading}
       <Skeleton count={3} variant="card" />
     {:else if !authorized}
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
-        <p class="text-sm text-[var(--text-secondary)]">กรุณาเข้าสู่ระบบ Admin ก่อนจัดการข้อมูล</p>
-        <a
-          href="/admin"
-          class="mt-4 inline-flex rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white"
-        >
-          ไปหน้าเข้าสู่ระบบ Admin
-        </a>
-      </div>
+      <AdminAuthGate />
     {:else}
       <div class="mb-6 flex items-center justify-between">
         <div>
@@ -194,97 +188,67 @@
   </main>
 </div>
 
-{#if showModal}
-  <div class="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-    <div class="animate-modal-in flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl sm:rounded-2xl">
-      <div class="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
-        <h2 class="text-base font-semibold">{editingId ? 'แก้ไขสไลด์' : 'เพิ่มสไลด์ใหม่'}</h2>
-        <button type="button" onclick={() => (showModal = false)} class="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--raised)]">
-          <X size={18} />
-        </button>
+<AdminModal bind:open={showModal} title={editingId ? 'แก้ไขสไลด์' : 'เพิ่มสไลด์ใหม่'} formId="heroForm" {saving}>
+  <form id="heroForm" onsubmit={saveSlide} class="space-y-4">
+    {#if message}
+      <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
+    {/if}
+    <div>
+      <label class="mb-1 block font-medium">หัวข้อหลัก *</label>
+      <input
+        type="text"
+        bind:value={title}
+        required
+        class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
+      />
+    </div>
+    <div>
+      <label class="mb-1 block font-medium">คำอธิบายย่อย</label>
+      <textarea
+        bind:value={subtitle}
+        rows="2"
+        class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
+      ></textarea>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label class="mb-1 block font-medium">ข้อความปุ่ม (CTA)</label>
+        <input
+          type="text"
+          bind:value={ctaText}
+          placeholder="เช่น ดูรายละเอียด"
+          class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
+        />
       </div>
-
-      <form id="heroForm" onsubmit={saveSlide} class="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-xs">
-        {#if message}
-          <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
-        {/if}
-        <div>
-          <label class="mb-1 block font-medium">หัวข้อหลัก *</label>
-          <input
-            type="text"
-            bind:value={title}
-            required
-            class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
-          />
-        </div>
-        <div>
-          <label class="mb-1 block font-medium">คำอธิบายย่อย</label>
-          <textarea
-            bind:value={subtitle}
-            rows="2"
-            class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
-          ></textarea>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label class="mb-1 block font-medium">ข้อความปุ่ม (CTA)</label>
-            <input
-              type="text"
-              bind:value={ctaText}
-              placeholder="เช่น ดูรายละเอียด"
-              class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
-            />
-          </div>
-          <div>
-            <label class="mb-1 block font-medium">ลิงก์ปุ่ม (URL)</label>
-            <input
-              type="text"
-              bind:value={ctaUrl}
-              placeholder="/news หรือ https://..."
-              class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
-            />
-          </div>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label class="mb-1 block font-medium">ลำดับการแสดงผล</label>
-            <input
-              type="number"
-              bind:value={order}
-              class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
-            />
-          </div>
-          <div class="flex items-end pb-2">
-            <label class="inline-flex items-center gap-2 font-medium">
-              <input type="checkbox" bind:checked={isActive} />
-              <span>เปิดใช้งานสไลด์นี้</span>
-            </label>
-          </div>
-        </div>
-        <div>
-          <label class="mb-1.5 block font-medium">รูปภาพพื้นหลัง</label>
-          <ImageUpload bind:file={imageFile} currentUrl={currentImageUrl} label="เลือกรูปภาพพื้นหลัง Hero" />
-        </div>
-      </form>
-
-      <div class="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3 text-xs">
-        <button
-          type="button"
-          onclick={() => (showModal = false)}
-          class="rounded-lg border border-[var(--border)] px-4 py-2 font-medium"
-        >
-          ยกเลิก
-        </button>
-        <button
-          type="submit"
-          form="heroForm"
-          disabled={saving}
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
-        >
-          {#if saving}<Loader2 size={14} class="animate-spin" />{/if}
-          บันทึก
-        </button>
+      <div>
+        <label class="mb-1 block font-medium">ลิงก์ปุ่ม (URL)</label>
+        <input
+          type="text"
+          bind:value={ctaUrl}
+          placeholder="/news หรือ https://..."
+          class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
+        />
       </div>
     </div>
-  </div>
-{/if}
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label class="mb-1 block font-medium">ลำดับการแสดงผล</label>
+        <input
+          type="number"
+          bind:value={order}
+          class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
+        />
+      </div>
+      <div class="flex items-end pb-2">
+        <label class="inline-flex items-center gap-2 font-medium">
+          <input type="checkbox" bind:checked={isActive} />
+          <span>เปิดใช้งานสไลด์นี้</span>
+        </label>
+      </div>
+    </div>
+    <div>
+      <label class="mb-1.5 block font-medium">รูปภาพพื้นหลัง</label>
+      <ImageUpload bind:file={imageFile} currentUrl={currentImageUrl} label="เลือกรูปภาพพื้นหลัง Hero" />
+    </div>
+  </form>
+</AdminModal>
