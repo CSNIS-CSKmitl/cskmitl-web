@@ -222,20 +222,19 @@
 </div>
 
 {#if showModal}
-  <div class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
-    <div class="animate-modal-in my-8 w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
-      <div class="mb-4 flex items-center justify-between">
+  <div class="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="animate-modal-in flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl sm:rounded-2xl">
+      <div class="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
         <h2 class="text-base font-semibold">{editingId ? 'แก้ไข Popup' : 'เพิ่ม Popup ใหม่'}</h2>
-        <button type="button" onclick={() => (showModal = false)} class="text-[var(--text-muted)]">
+        <button type="button" onclick={() => (showModal = false)} class="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--raised)]">
           <X size={18} />
         </button>
       </div>
 
-      {#if message}
-        <p class="mb-3 rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
-      {/if}
-
-      <form onsubmit={savePopup} class="space-y-3.5 text-xs">
+      <form id="popupForm" onsubmit={savePopup} class="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 text-xs">
+        {#if message}
+          <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
+        {/if}
         <div>
           <label class="mb-1 block font-medium">หัวข้อ Popup *</label>
           <input
@@ -306,24 +305,26 @@
           <span>เปิดใช้งาน Popup นี้</span>
         </label>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onclick={() => (showModal = false)}
-            class="rounded-lg border border-[var(--border)] px-4 py-2 font-medium"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
-          >
-            {#if saving}<Loader2 size={14} class="animate-spin" />{/if}
-            บันทึก
-          </button>
-        </div>
       </form>
+
+      <div class="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3 text-xs">
+        <button
+          type="button"
+          onclick={() => (showModal = false)}
+          class="rounded-lg border border-[var(--border)] px-4 py-2 font-medium"
+        >
+          ยกเลิก
+        </button>
+        <button
+          type="submit"
+          form="popupForm"
+          disabled={saving}
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
+        >
+          {#if saving}<Loader2 size={14} class="animate-spin" />{/if}
+          บันทึก
+        </button>
+      </div>
     </div>
   </div>
 {/if}

@@ -11,13 +11,17 @@
     ArrowLeft,
     Sun,
     Moon,
-    LogOut
+    LogOut,
+    Menu,
+    X
   } from '@lucide/svelte';
 
   let {
     loggedIn = false,
     onLogout
   }: { loggedIn?: boolean; onLogout?: () => void } = $props();
+
+  let mobileOpen = $state(false);
 
   let showLogout = $derived(loggedIn || Boolean(page.data?.user));
 
@@ -45,8 +49,8 @@
   }
 </script>
 
-<header class="border-b border-[var(--border)] bg-[var(--surface)]">
-  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
     <div class="flex items-center gap-3">
       <a href="/" class="flex items-center gap-2 font-semibold text-[var(--text)]">
         <img src="/logocs.png" alt="CS KMITL" class="size-8 object-contain" />
@@ -57,7 +61,7 @@
       </a>
     </div>
 
-    <nav class="flex flex-wrap items-center gap-1">
+    <nav class="hidden flex-wrap items-center gap-1 lg:flex">
       {#each links as item}
         <a
           href={item.href}
@@ -71,7 +75,7 @@
       {/each}
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         onclick={toggleMode}
@@ -86,7 +90,7 @@
       </button>
       <a
         href="/"
-        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)]"
+        class="hidden h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)] sm:inline-flex"
       >
         <ArrowLeft size={13} />
         <span>หน้าเว็บหลัก</span>
@@ -95,12 +99,60 @@
         <button
           type="button"
           onclick={handleLogout}
-          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--negative)] hover:bg-[var(--raised)]"
+          class="hidden h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--negative)] hover:bg-[var(--raised)] sm:inline-flex"
         >
           <LogOut size={13} />
           <span>ออกจากระบบ</span>
         </button>
       {/if}
+      <button
+        type="button"
+        onclick={() => (mobileOpen = !mobileOpen)}
+        aria-label="เมนู Admin"
+        class="inline-flex size-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--raised)] lg:hidden"
+      >
+        {#if mobileOpen}
+          <X size={16} />
+        {:else}
+          <Menu size={16} />
+        {/if}
+      </button>
     </div>
   </div>
+
+  {#if mobileOpen}
+    <nav class="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 lg:hidden">
+      <div class="grid grid-cols-2 gap-1.5">
+        {#each links as item}
+          <a
+            href={item.href}
+            onclick={() => (mobileOpen = false)}
+            class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors {isActive(item.href)
+              ? 'bg-[var(--accent)] text-white'
+              : 'bg-[var(--bg)] text-[var(--text-secondary)] hover:bg-[var(--raised)]'}"
+          >
+            <item.icon size={14} />
+            <span>{item.label}</span>
+          </a>
+        {/each}
+      </div>
+      <div class="mt-3 flex gap-2 border-t border-[var(--border)] pt-3 sm:hidden">
+        <a
+          href="/"
+          class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] py-2 text-xs font-medium text-[var(--text-secondary)]"
+        >
+          <ArrowLeft size={13} /> หน้าเว็บหลัก
+        </a>
+        {#if showLogout}
+          <button
+            type="button"
+            onclick={handleLogout}
+            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] py-2 text-xs font-medium text-[var(--negative)]"
+          >
+            <LogOut size={13} /> ออกจากระบบ
+          </button>
+        {/if}
+      </div>
+    </nav>
+  {/if}
 </header>

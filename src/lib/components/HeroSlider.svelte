@@ -84,7 +84,7 @@
       <div class="flex">
         {#each slides as slide (slide.id)}
           <div class="relative min-w-0 flex-[0_0_100%]">
-            <div class="relative flex min-h-[420px] items-center sm:min-h-[520px]">
+            <div class="relative flex min-h-[340px] items-center sm:min-h-[480px]">
               {#if slide.image_url}
                 <img
                   src={slide.image_url}
@@ -100,7 +100,7 @@
                 ></div>
               {/if}
 
-              <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6">
+              <div class="relative z-10 mx-auto w-full max-w-7xl px-6 py-14 sm:px-14">
                 <div class="max-w-2xl space-y-4">
                   {#if badge}
                     <span
@@ -141,7 +141,7 @@
         type="button"
         onclick={prev}
         aria-label="สไลด์ก่อนหน้า"
-        class="absolute left-3 top-1/2 z-20 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/65"
+        class="absolute left-3 top-1/2 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/65 sm:inline-flex"
       >
         <ChevronLeft size={20} />
       </button>
@@ -149,7 +149,7 @@
         type="button"
         onclick={next}
         aria-label="สไลด์ถัดไป"
-        class="absolute right-3 top-1/2 z-20 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/65"
+        class="absolute right-3 top-1/2 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/65 sm:inline-flex"
       >
         <ChevronRight size={20} />
       </button>

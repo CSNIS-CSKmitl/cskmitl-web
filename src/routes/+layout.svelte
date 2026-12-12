@@ -134,6 +134,19 @@
       <!-- Mobile Navigation Drawer -->
       {#if mobileMenuOpen}
         <nav class="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 lg:hidden">
+          <form onsubmit={handleSearch} class="relative mb-3 sm:hidden">
+            <Search
+              size={14}
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
+            <input
+              type="search"
+              bind:value={searchInput}
+              placeholder="ค้นหาข่าว, บริการ..."
+              aria-label="ค้นหา"
+              class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] pl-9 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </form>
           <div class="flex flex-col gap-1">
             {#each navItems as item}
               <a
