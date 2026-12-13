@@ -100,51 +100,54 @@
     {:else}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {#each filteredGroups as group (group.id)}
-          <article class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors duration-150 hover:border-[var(--accent)]/40">
-            <div>
-              {#if group.image_url}
-                <div class="mb-3 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--raised)]">
-                  <img
-                    src={group.image_url}
-                    alt={group.name || group.title || 'Passion Group'}
-                    loading="lazy"
-                    class="h-36 w-full object-cover"
-                  />
+          <article class="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors duration-150 hover:border-[var(--accent)]/40">
+            {#if group.image_url}
+              <div class="aspect-video w-full overflow-hidden border-b border-[var(--border)] bg-[var(--raised)]">
+                <img
+                  src={group.image_url}
+                  alt={group.name || group.title || 'Passion Group'}
+                  loading="lazy"
+                  class="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-[1.02]"
+                />
+              </div>
+            {/if}
+
+            <div class="flex flex-1 flex-col justify-between p-5">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="text-base font-semibold text-[var(--text)]">
+                    {group.name || group.title || 'Passion Group'}
+                  </h2>
                 </div>
-              {/if}
-              <div class="flex items-start justify-between gap-2">
-                <h2 class="text-base font-semibold text-[var(--text)]">
-                  {group.name || group.title || 'Passion Group'}
-                </h2>
+
+                {#if group.owner_name}
+                  <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                    ผู้ดูแล: <span class="font-sans text-[var(--text-secondary)]">{group.owner_name}</span>
+                  </p>
+                {/if}
+
+                <p class="mt-2.5 line-clamp-3 text-xs font-normal leading-relaxed text-[var(--text-secondary)]">
+                  {group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL'}
+                </p>
               </div>
 
-              {#if group.owner_name}
-                <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
-                  ผู้ดูแล: <span class="font-sans text-[var(--text-secondary)]">{group.owner_name}</span>
-                </p>
-              {/if}
-
-              <p class="mt-2.5 line-clamp-3 text-xs font-normal leading-relaxed text-[var(--text-secondary)]">
-                {group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL'}
-              </p>
-            </div>
-
-            <div class="mt-5 border-t border-[var(--border)] pt-3">
-              {#if group.link || group.url}
-                <a
-                  href={group.link || group.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-                >
-                  <span>ดูรายละเอียด / เข้ากลุ่ม</span>
-                  <ArrowUpRight size={13} />
-                </a>
-              {:else}
-                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span>ไม่มีลิงก์</span>
-                </div>
-              {/if}
+              <div class="mt-5 border-t border-[var(--border)] pt-3">
+                {#if group.link || group.url}
+                  <a
+                    href={group.link || group.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                  >
+                    <span>ดูรายละเอียด / เข้ากลุ่ม</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                {:else}
+                  <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                    <span>ไม่มีลิงก์</span>
+                  </div>
+                {/if}
+              </div>
             </div>
           </article>
         {/each}

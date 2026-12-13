@@ -179,19 +179,20 @@
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each filtered as group (group.id)}
-        <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
-          <div>
-            {#if group.image_url}
-              <div class="mb-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--raised)]">
-                <img
-                  src={group.image_url}
-                  alt={group.name || group.title || 'Passion Group'}
-                  loading="lazy"
-                  class="h-32 w-full object-cover"
-                />
-              </div>
-            {/if}
-            <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+          {#if group.image_url}
+            <div class="aspect-video w-full overflow-hidden border-b border-[var(--border)] bg-[var(--raised)]">
+              <img
+                src={group.image_url}
+                alt={group.name || group.title || 'Passion Group'}
+                loading="lazy"
+                class="h-full w-full object-cover object-center"
+              />
+            </div>
+          {/if}
+          <div class="flex flex-1 flex-col justify-between p-5">
+            <div>
+              <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="font-bold text-[var(--text)]">
                   {group.name || group.title || 'Passion Group'}
@@ -251,6 +252,7 @@
             <span class="font-mono text-[10px] text-[var(--text-muted)]">
               {group.id ? group.id.slice(0, 6) : ''}
             </span>
+          </div>
           </div>
         </div>
       {/each}
