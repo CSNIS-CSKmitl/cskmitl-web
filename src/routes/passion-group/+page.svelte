@@ -100,25 +100,32 @@
     {:else}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {#each filteredGroups as group (group.id)}
-          <article class="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors duration-150 hover:border-[var(--accent)]/40">
-            {#if group.image_url}
-              <div class="aspect-video w-full overflow-hidden border-b border-[var(--border)] bg-[var(--raised)]">
+          <article class="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-150 hover:border-[var(--accent)]/50 hover:shadow-sm">
+            <div class="relative aspect-video w-full overflow-hidden border-b border-[var(--border)] bg-[var(--raised)]">
+              {#if group.image_url}
                 <img
                   src={group.image_url}
                   alt={group.name || group.title || 'Passion Group'}
                   loading="lazy"
-                  class="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-[1.02]"
+                  class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-              </div>
-            {/if}
-
-            <div class="flex flex-1 flex-col justify-between p-5">
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <h2 class="text-base font-semibold text-[var(--text)]">
-                    {group.name || group.title || 'Passion Group'}
-                  </h2>
+              {:else}
+                <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[var(--raised)] to-[var(--surface)] text-[var(--text-muted)]">
+                  <div class="grid size-10 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--accent-ink)]">
+                    <Users size={18} />
+                  </div>
+                  <span class="font-mono text-[10px] uppercase tracking-wider opacity-70">
+                    {(group.name || group.title || 'PG').slice(0, 12)}
+                  </span>
                 </div>
+              {/if}
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight text-[var(--text)]">
+                  {group.name || group.title || 'Passion Group'}
+                </h2>
 
                 {#if group.owner_name}
                   <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
@@ -126,25 +133,25 @@
                   </p>
                 {/if}
 
-                <p class="mt-2.5 line-clamp-3 text-xs font-normal leading-relaxed text-[var(--text-secondary)]">
+                <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                   {group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL'}
                 </p>
               </div>
 
-              <div class="mt-5 border-t border-[var(--border)] pt-3">
+              <div class="mt-4 border-t border-[var(--border)] pt-3">
                 {#if group.link || group.url}
                   <a
                     href={group.link || group.url}
                     target="_blank"
                     rel="noreferrer"
-                    class="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
                   >
                     <span>ดูรายละเอียด / เข้ากลุ่ม</span>
                     <ArrowUpRight size={13} />
                   </a>
                 {:else}
-                  <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <span>ไม่มีลิงก์</span>
+                  <div class="flex h-8 items-center justify-center rounded-lg border border-dashed border-[var(--border)] text-[11px] text-[var(--text-muted)]">
+                    ยังไม่มีลิงก์กลุ่ม
                   </div>
                 {/if}
               </div>
