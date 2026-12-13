@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { Search, ArrowUpRight, Users } from '@lucide/svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+  import { sanitizeHtml } from '$lib/utils/sanitize';
 
   let groups = $state<any[]>([]);
   let loading = $state(true);
@@ -121,21 +122,21 @@
               {/if}
             </div>
 
-            <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+            <div class="flex flex-1 flex-col justify-between p-5">
               <div>
-                <h2 class="text-base font-semibold tracking-tight text-[var(--text)]">
+                <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
                   {group.name || group.title || 'Passion Group'}
                 </h2>
 
                 {#if group.owner_name}
-                  <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                  <p class="mt-1 font-mono text-xs text-[var(--text-muted)]">
                     ผู้ดูแล: <span class="font-sans text-[var(--text-secondary)]">{group.owner_name}</span>
                   </p>
                 {/if}
 
-                <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL'}
-                </p>
+                <div class="prose prose-sm mt-2.5 line-clamp-3 max-w-none text-sm leading-relaxed text-[var(--text-secondary)] dark:prose-invert">
+                  {@html sanitizeHtml(group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL')}
+                </div>
               </div>
 
               <div class="mt-4 border-t border-[var(--border)] pt-3">

@@ -1,6 +1,7 @@
 <script lang="ts">
   import AdminModal from '$lib/components/AdminModal.svelte';
   import ImageUpload from '$lib/components/ImageUpload.svelte';
+  import RichTextEditor from '$lib/components/RichTextEditor.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import { Search, Plus, Pencil, Trash2, ArrowUpRight, Upload, Link as LinkIcon } from '@lucide/svelte';
 
@@ -227,7 +228,7 @@
             </div>
 
             <p class="mt-3 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
-              {group.description || group.detail || 'ไม่มีรายละเอียดเพิ่มเติม'}
+              {(group.description || group.detail || 'ไม่มีรายละเอียดเพิ่มเติม').replace(/<[^>]*>/g, ' ').trim() || 'ไม่มีรายละเอียดเพิ่มเติม'}
             </p>
             <p class="mt-2 text-[10px] text-[var(--text-muted)]">
               เพิ่มโดย {actor(group, 'created_by')} · แก้ไขโดย {actor(group, 'updated_by')}
@@ -292,13 +293,8 @@
       />
     </div>
     <div>
-      <label for="pg-desc" class="mb-1 block font-medium">รายละเอียด</label>
-      <textarea
-        id="pg-desc"
-        bind:value={description}
-        rows="3"
-        class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
-      ></textarea>
+      <span class="mb-1 block font-medium">รายละเอียด</span>
+      <RichTextEditor bind:value={description} placeholder="รายละเอียดเกี่ยวกับกลุ่ม..." />
     </div>
     <div>
       <div class="mb-1.5 flex items-center justify-between">
