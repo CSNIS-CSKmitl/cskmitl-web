@@ -102,6 +102,16 @@
         {#each filteredGroups as group (group.id)}
           <article class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors duration-150 hover:border-[var(--accent)]/40">
             <div>
+              {#if group.image_url}
+                <div class="mb-3 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--raised)]">
+                  <img
+                    src={group.image_url}
+                    alt={group.name || group.title || 'Passion Group'}
+                    loading="lazy"
+                    class="h-36 w-full object-cover"
+                  />
+                </div>
+              {/if}
               <div class="flex items-start justify-between gap-2">
                 <h2 class="text-base font-semibold text-[var(--text)]">
                   {group.name || group.title || 'Passion Group'}
