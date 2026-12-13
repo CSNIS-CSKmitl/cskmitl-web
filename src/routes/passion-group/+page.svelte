@@ -24,6 +24,13 @@
     }
   });
 
+  function renderDescription(raw: string) {
+    const decoded = raw.includes('&lt;')
+      ? raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
+      : raw;
+    return sanitizeHtml(decoded);
+  }
+
   let filteredGroups = $derived(
     groups.filter((group) => {
       const term = searchQuery.toLowerCase().trim();
@@ -135,7 +142,7 @@
                 {/if}
 
                 <div class="prose prose-sm mt-2.5 line-clamp-3 max-w-none text-sm leading-relaxed text-[var(--text-secondary)] dark:prose-invert">
-                  {@html sanitizeHtml(group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL')}
+                  {@html renderDescription(group.description || group.detail || 'กลุ่มความสนใจของชาว CS-KMITL')}
                 </div>
               </div>
 
