@@ -4,35 +4,18 @@
   import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
   import ServiceCard from '$lib/components/ServiceCard.svelte';
   import NewsCard from '$lib/components/NewsCard.svelte';
+  import UpcomingCalendarPanel from '$lib/components/UpcomingCalendarPanel.svelte';
   import { stripHtml, formatThaiDate } from '$lib/utils/sanitize';
-  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
   import {
     ArrowRight,
     Newspaper,
     Layers,
     Users,
-    CalendarDays,
-    Calendar,
-    MapPin,
-    CalendarPlus,
     ArrowUpRight
   } from '@lucide/svelte';
 
   let { data } = $props();
   let settings = $derived(data.settings);
-
-  function daysUntilLabel(iso: string): string {
-    const target = new Date(iso);
-    if (Number.isNaN(target.getTime())) return '';
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const startOfTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
-    const diffDays = Math.round((startOfTarget - startOfToday) / (1000 * 60 * 60 * 24));
-    if (diffDays === 0) return 'วันนี้';
-    if (diffDays === 1) return 'พรุ่งนี้';
-    if (diffDays > 1) return `อีก ${diffDays} วัน`;
-    return 'กำลังจัด';
-  }
 </script>
 
 <svelte:head>
@@ -89,106 +72,16 @@
             </p>
           </div>
         {:else}
-          <div class="grid gap-6 sm:grid-cols-2">
+          <div class="grid gap-4 sm:grid-cols-2">
             {#each data.news as item (item.id)}
-              <NewsCard article={item} headingLevel="h3" />
+              <NewsCard article={item} headingLevel="h3" compact={true} />
             {/each}
           </div>
         {/if}
       </div>
 
-      <!-- Calendar Coming Soon / Upcoming Events Panel -->
-      <aside class="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div class="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
-          <div>
-            <p class="font-mono text-[10px] font-medium text-[var(--accent-ink)]">CALENDAR · COMING SOON</p>
-            <h3 class="mt-0.5 flex items-center gap-1.5 text-base font-semibold text-[var(--text)]">
-              <CalendarDays size={17} class="text-[var(--accent)]" />
-              <span>กิจกรรมที่กำลังจะมาถึง</span>
-            </h3>
-          </div>
-          <a
-            href="/calendar"
-            class="text-xs font-medium text-[var(--accent-ink)] hover:underline"
-          >
-            ปฏิทิน &rarr;
-          </a>
-        </div>
-
-        {#if data.upcomingEvents.length === 0}
-          <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center">
-            <CalendarDays size={22} class="mx-auto mb-2 text-[var(--text-muted)]" />
-            <p class="text-xs font-medium text-[var(--text)]">Coming Soon</p>
-            <p class="mt-1 text-[11px] text-[var(--text-muted)]">
-              ยังไม่มีกำหนดการกิจกรรมเร็ว ๆ นี้
-            </p>
-          </div>
-        {:else}
-          <div class="space-y-3">
-            {#each data.upcomingEvents as ev (ev.id)}
-              {@const dayLabel = daysUntilLabel(ev.start)}
-              <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-                <div class="flex items-start justify-between gap-2">
-                  {#if ev.url}
-                    <a
-                      href={ev.url}
-                      class="line-clamp-2 text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]"
-                    >
-                      {ev.title}
-                    </a>
-                  {:else}
-                    <p class="line-clamp-2 text-sm font-semibold text-[var(--text)]">
-                      {ev.title}
-                    </p>
-                  {/if}
-                  {#if dayLabel}
-                    <span class="shrink-0 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-ink)]">
-                      {dayLabel}
-                    </span>
-                  {/if}
-                </div>
-                <div class="mt-2 space-y-1 text-[11px] text-[var(--text-muted)]">
-                  <p class="flex items-center gap-1.5">
-                    <Calendar size={12} class="shrink-0 text-[var(--accent)]" />
-                    <span>
-                      {new Date(ev.start).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}
-                    </span>
-                  </p>
-                  {#if ev.location}
-                    <p class="flex items-center gap-1.5 truncate">
-                      <MapPin size={12} class="shrink-0 text-[var(--accent)]" />
-                      <span class="truncate">{ev.location}</span>
-                    </p>
-                  {/if}
-                </div>
-                <a
-                  href={buildGoogleCalendarUrl({
-                    title: ev.title,
-                    start: ev.start,
-                    end: ev.end,
-                    location: ev.location,
-                    details: ev.description
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
-                >
-                  <CalendarPlus size={12} />
-                  <span>เพิ่มลง Google Calendar</span>
-                </a>
-              </div>
-            {/each}
-          </div>
-        {/if}
-
-        <a
-          href="/calendar"
-          class="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          <CalendarDays size={14} />
-          <span>ดูปฏิทินกิจกรรมทั้งหมด</span>
-        </a>
-      </aside>
+      <!-- Mini Calendar + Coming Soon Panel -->
+      <UpcomingCalendarPanel events={data.upcomingEvents} />
     </div>
   </section>
 

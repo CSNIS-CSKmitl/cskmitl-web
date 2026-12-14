@@ -22,13 +22,13 @@ export const load: PageServerLoad = async ({ locals }) => {
       .catch(() => []),
     pb
       .collection("news")
-      .getList(1, 4, {
+      .getList(1, 8, {
         filter: 'is_published = true && category = "กิจกรรม"',
         sort: "event_start,-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
       .catch(() => []),
-    fetchUpcomingGoogleCalendarEvents(settings?.calendar_embed_url, 5),
+    fetchUpcomingGoogleCalendarEvents(settings?.calendar_embed_url, 12),
     pb
       .collection("services")
       .getList(1, 4, { sort: "-created" })
@@ -63,7 +63,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     })),
   ]
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
-    .slice(0, 5);
+    .slice(0, 12);
 
   return {
     slides,
