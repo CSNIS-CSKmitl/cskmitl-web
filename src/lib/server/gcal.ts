@@ -1,3 +1,6 @@
+import { createSign } from "node:crypto";
+import { env } from "$env/dynamic/private";
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -122,4 +125,92 @@ export async function fetchUpcomingGoogleCalendarEvents(
     })
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
     .slice(0, limit);
+}
+
+interface ServiceAccountCreds {
+  client_email: string;
+  private_key: string;
+}
+
+async function getGoogleAccessToken(creds: ServiceAccountCreds): Promise<string | null> {
+  const now = Math.floor(Date.now() / 1000);
+  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+  const payload = Buffer.from(
+    JSON.stringify({
+      iss: creds.client_email,
+      scope: "https://www.googleapis.com/auth/calendar.events",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+    }),
+  ).toString("base64url");
+
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${header}.${payload}`);
+  const signature = signer.sign(creds.private_key, "base64url");
+  const jwt = `${header}.${payload}.${signature}`;
+
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+
+  if (!tokenRes.ok) return null;
+  const tokenData = await tokenRes.json();
+  return tokenData.access_token || null;
+}
+
+export async function insertGoogleCalendarEvent(params: {
+  title: string;
+  start: string;
+  end?: string;
+  location?: string;
+  description?: string;
+}): Promise<boolean> {
+  const calendarId = env.GOOGLE_CALENDAR_ID?.trim();
+  const rawJson = env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  if (!calendarId || !rawJson || !params.start) return false;
+
+  try {
+    const creds = JSON.parse(rawJson) as ServiceAccountCreds;
+    if (!creds.client_email || !creds.private_key) return false;
+
+    const accessToken = await getGoogleAccessToken(creds);
+    if (!accessToken) return false;
+
+    const startDate = new Date(params.start);
+    if (Number.isNaN(startDate.getTime())) return false;
+    const endDate = params.end
+      ? new Date(params.end)
+      : new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+    const validEnd = !Number.isNaN(endDate.getTime())
+      ? endDate
+      : new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+
+    const res = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          summary: params.title,
+          location: params.location || undefined,
+          description: params.description || undefined,
+          start: { dateTime: startDate.toISOString(), timeZone: "Asia/Bangkok" },
+          end: { dateTime: validEnd.toISOString(), timeZone: "Asia/Bangkok" },
+        }),
+      },
+    );
+
+    return res.ok;
+  } catch {
+    return false;
+  }
 }

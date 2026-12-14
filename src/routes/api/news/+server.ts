@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
 import { mapNewsArticle, sanitizeFilterValue } from "$lib/server/cms";
+import { insertGoogleCalendarEvent } from "$lib/server/gcal";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ request, url }) => {
@@ -50,7 +51,18 @@ export const POST: RequestHandler = async ({ request }) => {
       formData.set("slug", slug || `news-${Date.now().toString(36)}`);
     }
     const record = await pb.collection("news").create(formData);
-    return json(mapNewsArticle(record));
+    const mapped = mapNewsArticle(record);
+    let gcal_synced = false;
+    if (mapped.category === "กิจกรรม" && mapped.is_published && mapped.event_start) {
+      gcal_synced = await insertGoogleCalendarEvent({
+        title: mapped.title,
+        start: mapped.event_start,
+        end: mapped.event_end,
+        location: mapped.event_location,
+        description: mapped.summary,
+      });
+    }
+    return json({ ...mapped, gcal_synced });
   } catch {
     return json({ error: "Create failed" }, { status: 400 });
   }
