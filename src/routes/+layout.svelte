@@ -35,6 +35,7 @@
   const navItems = [
     { href: '/', label: 'หน้าแรก' },
     { href: '/news', label: 'ข่าวสารและประชาสัมพันธ์' },
+    { href: '/calendar', label: 'ปฏิทินกิจกรรม' },
     { href: '/about', label: 'เกี่ยวกับภาควิชา' },
     { href: '/services', label: 'Services Portal' },
     { href: '/passion-group', label: 'Passion Group' },

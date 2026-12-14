@@ -4,13 +4,17 @@
   import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
   import ServiceCard from '$lib/components/ServiceCard.svelte';
   import NewsCard from '$lib/components/NewsCard.svelte';
-  import { stripHtml } from '$lib/utils/sanitize';
+  import { stripHtml, formatThaiDate } from '$lib/utils/sanitize';
+  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
   import {
     ArrowRight,
     Newspaper,
     Layers,
     Users,
     CalendarDays,
+    Calendar,
+    MapPin,
+    CalendarPlus,
     ArrowUpRight
   } from '@lucide/svelte';
 
@@ -42,11 +46,11 @@
   <!-- Interactive Keycap Statement -->
   <KeycapBanner />
 
-  <!-- Latest News & Announcements -->
+  <!-- Latest News & Calendar Coming Soon -->
   <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
     <div class="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
-        <p class="font-mono text-xs font-medium text-[var(--accent-ink)]">NEWS & ANNOUNCEMENTS</p>
+        <p class="font-mono text-xs font-medium text-[var(--accent-ink)]">NEWS &amp; ANNOUNCEMENTS</p>
         <h2 class="mt-1 text-2xl font-semibold tracking-tight text-[var(--text)]">
           ข่าวสารและประชาสัมพันธ์
         </h2>
@@ -60,21 +64,109 @@
       </a>
     </div>
 
-    {#if data.news.length === 0}
-      <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center">
-        <Newspaper size={28} class="mx-auto mb-3 text-[var(--text-muted)]" />
-        <p class="text-sm font-medium text-[var(--text)]">ยังไม่มีข่าวสารในระบบ</p>
-        <p class="mt-1 text-xs text-[var(--text-muted)]">
-          ผู้ดูแลระบบสามารถเพิ่มข่าวสารและประกาศได้ผ่านหน้า Admin
-        </p>
+    <div class="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <!-- News Grid -->
+      <div>
+        {#if data.news.length === 0}
+          <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center">
+            <Newspaper size={28} class="mx-auto mb-3 text-[var(--text-muted)]" />
+            <p class="text-sm font-medium text-[var(--text)]">ยังไม่มีข่าวสารในระบบ</p>
+            <p class="mt-1 text-xs text-[var(--text-muted)]">
+              ผู้ดูแลระบบสามารถเพิ่มข่าวสารและประกาศได้ผ่านหน้า Admin
+            </p>
+          </div>
+        {:else}
+          <div class="grid gap-6 sm:grid-cols-2">
+            {#each data.news as item (item.id)}
+              <NewsCard article={item} headingLevel="h3" />
+            {/each}
+          </div>
+        {/if}
       </div>
-    {:else}
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {#each data.news as item (item.id)}
-          <NewsCard article={item} headingLevel="h3" />
-        {/each}
-      </div>
-    {/if}
+
+      <!-- Calendar Coming Soon / Upcoming Events Panel -->
+      <aside class="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div class="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <div>
+            <p class="font-mono text-[10px] font-medium text-[var(--accent-ink)]">CALENDAR · COMING SOON</p>
+            <h3 class="mt-0.5 flex items-center gap-1.5 text-base font-semibold text-[var(--text)]">
+              <CalendarDays size={17} class="text-[var(--accent)]" />
+              <span>กิจกรรมที่กำลังจะมาถึง</span>
+            </h3>
+          </div>
+          <a
+            href="/calendar"
+            class="text-xs font-medium text-[var(--accent-ink)] hover:underline"
+          >
+            ปฏิทิน &rarr;
+          </a>
+        </div>
+
+        {#if data.upcomingEvents.length === 0}
+          <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center">
+            <CalendarDays size={22} class="mx-auto mb-2 text-[var(--text-muted)]" />
+            <p class="text-xs font-medium text-[var(--text)]">Coming Soon</p>
+            <p class="mt-1 text-[11px] text-[var(--text-muted)]">
+              ยังไม่มีกำหนดการกิจกรรมเร็ว ๆ นี้
+            </p>
+          </div>
+        {:else}
+          <div class="space-y-3">
+            {#each data.upcomingEvents as ev (ev.id)}
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <a
+                  href={`/news/${encodeURIComponent(ev.slug.includes('/') ? ev.id : ev.slug)}`}
+                  class="line-clamp-2 text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]"
+                >
+                  {ev.title}
+                </a>
+                <div class="mt-2 space-y-1 text-[11px] text-[var(--text-muted)]">
+                  <p class="flex items-center gap-1.5">
+                    <Calendar size={12} class="shrink-0 text-[var(--accent)]" />
+                    <span>
+                      {ev.event_start
+                        ? new Date(ev.event_start).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })
+                        : formatThaiDate(ev.published_at)}
+                    </span>
+                  </p>
+                  {#if ev.event_location}
+                    <p class="flex items-center gap-1.5 truncate">
+                      <MapPin size={12} class="shrink-0 text-[var(--accent)]" />
+                      <span class="truncate">{ev.event_location}</span>
+                    </p>
+                  {/if}
+                </div>
+                {#if ev.event_start}
+                  <a
+                    href={buildGoogleCalendarUrl({
+                      title: ev.title,
+                      start: ev.event_start,
+                      end: ev.event_end,
+                      location: ev.event_location,
+                      details: ev.summary
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <CalendarPlus size={12} />
+                    <span>เพิ่มลง Google Calendar</span>
+                  </a>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        {/if}
+
+        <a
+          href="/calendar"
+          class="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <CalendarDays size={14} />
+          <span>ดูปฏิทินกิจกรรมทั้งหมด</span>
+        </a>
+      </aside>
+    </div>
   </section>
 
   <!-- Services Portal & Passion Group Quick Access -->
@@ -172,37 +264,4 @@
       </div>
     </div>
   </section>
-
-  <!-- Department Google Calendar -->
-  {#if settings?.calendar_embed_url}
-    <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p class="font-mono text-xs text-[var(--accent-ink)]">DEPARTMENT CALENDAR</p>
-          <h2 class="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
-            <CalendarDays size={22} class="text-[var(--accent)]" />
-            <span>ปฏิทินกิจกรรมภาควิชา</span>
-          </h2>
-        </div>
-        <a
-          href={settings.calendar_embed_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-        >
-          <span>เปิดใน Google Calendar</span>
-          <ArrowUpRight size={14} />
-        </a>
-      </div>
-
-      <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-sm">
-        <iframe
-          src={settings.calendar_embed_url}
-          title="ปฏิทินกิจกรรมภาควิชา CS KMITL"
-          class="h-[480px] w-full rounded-xl border-0 sm:h-[560px]"
-          loading="lazy"
-        ></iframe>
-      </div>
-    </section>
-  {/if}
 </main>

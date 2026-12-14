@@ -2,7 +2,7 @@ import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ locals, url }) => {
   const origin = url.origin;
-  const staticPaths = ["/", "/news", "/about", "/services", "/passion-group", "/contact"];
+  const staticPaths = ["/", "/news", "/calendar", "/about", "/services", "/passion-group", "/contact"];
 
   let newsSlugs: { slug: string; updated?: string }[] = [];
   try {

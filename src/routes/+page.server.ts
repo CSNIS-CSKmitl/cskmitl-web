@@ -4,7 +4,7 @@ import { mapAnnouncementPopup, mapHeroSlide, mapNewsArticle } from "$lib/server/
 export const load: PageServerLoad = async ({ locals }) => {
   const pb = locals.pb;
 
-  const [slides, news, services, passionGroups, popup] = await Promise.all([
+  const [slides, news, upcomingEvents, services, passionGroups, popup] = await Promise.all([
     pb
       .collection("hero_slides")
       .getFullList({ filter: "is_active = true", sort: "order" })
@@ -12,9 +12,17 @@ export const load: PageServerLoad = async ({ locals }) => {
       .catch(() => []),
     pb
       .collection("news")
-      .getList(1, 6, {
+      .getList(1, 4, {
         filter: "is_published = true",
         sort: "-is_pinned,-published_at",
+      })
+      .then((res) => res.items.map(mapNewsArticle))
+      .catch(() => []),
+    pb
+      .collection("news")
+      .getList(1, 4, {
+        filter: 'is_published = true && category = "กิจกรรม"',
+        sort: "event_start,-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
       .catch(() => []),
@@ -41,6 +49,7 @@ export const load: PageServerLoad = async ({ locals }) => {
   return {
     slides,
     news,
+    upcomingEvents,
     servicesCount: services.total,
     featuredServices: services.items,
     passionGroupsCount: passionGroups.total,
