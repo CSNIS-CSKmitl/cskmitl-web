@@ -1,6 +1,6 @@
 <script lang="ts">
   import ServiceCard from '$lib/components/ServiceCard.svelte';
-  import { formatThaiDate } from '$lib/utils/sanitize';
+  import { formatThaiDate, stripHtml } from '$lib/utils/sanitize';
   import { Search, Newspaper, Layers, Users, UserRound, ArrowUpRight } from '@lucide/svelte';
   import { goto } from '$app/navigation';
 
@@ -139,7 +139,7 @@
               <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                 <p class="text-sm font-semibold text-[var(--text)]">{group.name || group.title}</p>
                 <p class="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">
-                  {group.description || group.detail || ''}
+                  {stripHtml(group.description || group.detail)}
                 </p>
                 {#if group.link || group.url}
                   <a

@@ -3,7 +3,12 @@
   import ImageUpload from '$lib/components/ImageUpload.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+<<<<<<< HEAD
   import { Search, Plus, Pencil, Trash2, ArrowUpRight, Upload, Link as LinkIcon } from '@lucide/svelte';
+=======
+  import { stripHtml } from '$lib/utils/sanitize';
+  import { Search, Plus, Pencil, Trash2, ArrowUpRight } from '@lucide/svelte';
+>>>>>>> 0cf22d1 (fix(passion-group): strip HTML tags from rich-text descriptions in card previews)
 
   let {
     groups = $bindable<any[]>([]),
@@ -228,7 +233,7 @@
             </div>
 
             <p class="mt-3 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
-              {(group.description || group.detail || 'ไม่มีรายละเอียดเพิ่มเติม').replace(/<[^>]*>/g, ' ').trim() || 'ไม่มีรายละเอียดเพิ่มเติม'}
+              {stripHtml(group.description || group.detail) || 'ไม่มีรายละเอียดเพิ่มเติม'}
             </p>
             <p class="mt-2 text-[10px] text-[var(--text-muted)]">
               เพิ่มโดย {actor(group, 'created_by')} · แก้ไขโดย {actor(group, 'updated_by')}

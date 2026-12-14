@@ -4,6 +4,7 @@
   import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
   import ServiceCard from '$lib/components/ServiceCard.svelte';
   import NewsCard from '$lib/components/NewsCard.svelte';
+  import { stripHtml } from '$lib/utils/sanitize';
   import {
     ArrowRight,
     Newspaper,
@@ -148,7 +149,7 @@
                       </p>
                     {/if}
                     <p class="mt-2 line-clamp-2 text-xs text-[var(--text-secondary)]">
-                      {group.description || group.detail || ''}
+                      {stripHtml(group.description || group.detail)}
                     </p>
                   </div>
                   {#if group.link || group.url}
