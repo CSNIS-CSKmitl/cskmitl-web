@@ -3,12 +3,8 @@
   import ImageUpload from '$lib/components/ImageUpload.svelte';
   import RichTextEditor from '$lib/components/RichTextEditor.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
-<<<<<<< HEAD
-  import { Search, Plus, Pencil, Trash2, ArrowUpRight, Upload, Link as LinkIcon } from '@lucide/svelte';
-=======
   import { stripHtml } from '$lib/utils/sanitize';
-  import { Search, Plus, Pencil, Trash2, ArrowUpRight } from '@lucide/svelte';
->>>>>>> 0cf22d1 (fix(passion-group): strip HTML tags from rich-text descriptions in card previews)
+  import { Search, Plus, Pencil, Trash2, ArrowUpRight, Upload, Link as LinkIcon } from '@lucide/svelte';
 
   let {
     groups = $bindable<any[]>([]),
