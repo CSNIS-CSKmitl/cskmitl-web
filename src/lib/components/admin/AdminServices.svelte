@@ -1,6 +1,7 @@
 <script lang="ts">
-  import AdminModal from '$lib/components/AdminModal.svelte';
-  import Skeleton from '$lib/components/Skeleton.svelte';
+  import AdminModal from './AdminModal.svelte';
+  import { Skeleton } from '$lib/components/ui';
+  import { extractErrorMessage } from '$lib/error';
   import { Search, Plus, Pencil, Trash2, ArrowUpRight } from '@lucide/svelte';
 
   let {
@@ -91,9 +92,11 @@
         showModal = false;
         await onReload();
       } else {
-        onNotify('error', 'บันทึกบริการไม่สำเร็จ');
+        const data = await res.json().catch(() => ({}));
+        onNotify('error', extractErrorMessage(data, 'บันทึกบริการไม่สำเร็จ'));
       }
-    } catch {
+    } catch (err) {
+      console.error('[AdminServices] save failed:', err);
       onNotify('error', 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
     } finally {
       submitting = false;
@@ -112,9 +115,11 @@
         onNotify('success', `ลบบริการ "${serviceName}" เรียบร้อยแล้ว`);
         services = services.filter((s) => s.id !== id);
       } else {
-        onNotify('error', 'ลบไม่สำเร็จ');
+        const data = await res.json().catch(() => ({}));
+        onNotify('error', extractErrorMessage(data, 'ลบไม่สำเร็จ'));
       }
-    } catch {
+    } catch (err) {
+      console.error('[AdminServices] delete failed:', err);
       onNotify('error', 'เกิดข้อผิดพลาดในการลบ');
     }
   }
@@ -187,10 +192,10 @@
                     <span class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                       <span
                         class="size-2 rounded-full {service.status === 'พร้อมใช้งาน'
-                          ? 'bg-emerald-500'
+                          ? 'bg-success'
                           : service.status === 'กำลังพัฒนา'
-                            ? 'bg-amber-500'
-                            : 'bg-rose-500'}"
+                            ? 'bg-warning'
+                            : 'bg-destructive'}"
                       ></span>
                       <span>{service.status}</span>
                     </span>
@@ -213,7 +218,7 @@
                   onclick={() => remove(service.id, service.name)}
                   title="ลบบริการ"
                   aria-label="ลบบริการ"
-                  class="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-red-500/10 hover:text-[var(--negative)]"
+                  class="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 size={15} />
                 </button>

@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { mapNewsArticle, sanitizeFilterValue } from "$lib/server/cms";
+import { logError } from "$lib/server/error";
 
 export const load: PageServerLoad = async ({ locals, params }) => {
   const slug = sanitizeFilterValue(params.slug);
@@ -11,7 +12,26 @@ export const load: PageServerLoad = async ({ locals, params }) => {
     return {
       article: mapNewsArticle(record),
     };
-  } catch {
-    throw error(404, "ไม่พบข่าวสารที่ต้องการ");
+  } catch (err) {
+    const pbStatus = (err as { status?: number })?.status;
+    if (pbStatus === 0 || (typeof pbStatus === "number" && pbStatus >= 500)) {
+      logError(err, {
+        context: "news.detail",
+        requestId: locals.requestId,
+        status: 503,
+        code: "NEWS_FETCH_FAILED",
+        extra: { slug: params.slug },
+      });
+      throw error(503, {
+        message: "ไม่สามารถโหลดข่าวสารได้ในขณะนี้",
+        code: "NEWS_FETCH_FAILED",
+        requestId: locals.requestId,
+      });
+    }
+    throw error(404, {
+      message: "ไม่พบข่าวสารที่ต้องการ",
+      code: "NEWS_NOT_FOUND",
+      requestId: locals.requestId,
+    });
   }
 };

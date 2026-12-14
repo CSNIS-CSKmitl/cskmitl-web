@@ -46,7 +46,7 @@
 
   {#if previewUrl}
     <div class="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--raised)]">
-      <img src={previewUrl} alt="ตัวอย่างรูปภาพ" class="h-40 w-full object-cover" />
+      <img src={previewUrl} alt="ตัวอย่างรูปภาพ" loading="lazy" decoding="async" class="h-40 w-full object-cover" />
       <div class="flex items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs">
         <div class="flex min-w-0 items-center gap-2">
           <ImageIcon size={14} class="shrink-0 text-[var(--accent)]" />

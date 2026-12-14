@@ -6,7 +6,11 @@ export const load: PageServerLoad = async ({ locals }) => {
     throw redirect(303, "/admin");
   }
   if (!locals.user.isAdmin) {
-    throw error(403, "บัญชีนี้ไม่มีสิทธิ์ admin");
+    throw error(403, {
+      message: "บัญชีนี้ไม่มีสิทธิ์ admin",
+      code: "FORBIDDEN",
+      requestId: locals.requestId,
+    });
   }
   return {};
 };

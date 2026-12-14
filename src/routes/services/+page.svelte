@@ -1,20 +1,28 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Search } from "@lucide/svelte";
-  import ServiceCard from "$lib/components/ServiceCard.svelte";
-  import Skeleton from "$lib/components/Skeleton.svelte";
+  import { ServiceCard } from "$lib/components/cards";
+  import { Skeleton } from "$lib/components/ui";
+  import { extractErrorMessage } from "$lib/error";
 
   let services = $state<any[]>([]);
   let loading = $state(true);
+  let errorMessage = $state("");
   let query = $state("");
   let filter = $state("ทั้งหมด");
 
   onMount(async () => {
     try {
       const response = await fetch("/api/services");
-      if (response.ok) services = await response.json();
-    } catch {
-      // keep empty
+      if (response.ok) {
+        services = await response.json();
+      } else {
+        const errData = await response.json().catch(() => ({}));
+        errorMessage = extractErrorMessage(errData, "ไม่สามารถโหลดรายการบริการได้");
+      }
+    } catch (err) {
+      console.error("[services] fetch failed:", err);
+      errorMessage = "ไม่สามารถเชื่อมต่อระบบเพื่อโหลดรายการบริการได้";
     } finally {
       loading = false;
     }
@@ -88,6 +96,10 @@
   <section aria-label="รายการบริการ">
     {#if loading}
       <Skeleton count={6} variant="card" />
+    {:else if errorMessage}
+      <div class="rounded-xl border border-destructive/30 bg-destructive/10 p-8 text-center text-sm text-destructive">
+        {errorMessage}
+      </div>
     {:else if shown.length === 0}
       <div class="rounded-xl border border-dashed border-[var(--border)] p-12 text-center text-xs text-[var(--text-muted)]">
         ไม่พบบริการที่ตรงกับเงื่อนไขการค้นหา

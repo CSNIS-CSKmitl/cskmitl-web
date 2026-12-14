@@ -33,7 +33,7 @@
   <article class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
     {#if article.cover_url}
       <div class="aspect-video w-full overflow-hidden bg-[var(--raised)]">
-        <img src={article.cover_url} alt={article.title} class="h-full w-full object-cover" />
+        <img src={article.cover_url} alt={article.title} loading="lazy" decoding="async" class="h-full w-full object-cover" />
       </div>
     {/if}
 

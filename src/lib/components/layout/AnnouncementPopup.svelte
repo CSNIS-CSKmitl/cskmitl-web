@@ -76,7 +76,7 @@
       <div class="flex-1 overflow-y-auto">
         {#if popup.image_url}
           <div class="w-full overflow-hidden bg-[var(--raised)]">
-            <img src={popup.image_url} alt={popup.title} class="max-h-60 w-full object-cover" />
+            <img src={popup.image_url} alt={popup.title} loading="lazy" decoding="async" class="max-h-60 w-full object-cover" />
           </div>
         {/if}
 

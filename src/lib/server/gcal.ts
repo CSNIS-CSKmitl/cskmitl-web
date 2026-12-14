@@ -1,5 +1,6 @@
 import { createSign } from "node:crypto";
 import { env } from "$env/dynamic/private";
+import { logError } from "$lib/server/error";
 
 export interface CalendarEvent {
   id: string;
@@ -95,7 +96,12 @@ export async function fetchUpcomingGoogleCalendarEvents(
   try {
     const parsed = new URL(embedUrl);
     sources = parsed.searchParams.getAll("src").filter(Boolean);
-  } catch {
+  } catch (err) {
+    logError(err, {
+      context: "gcal.parseEmbedUrl",
+      status: 400,
+      code: "INVALID_GCAL_EMBED_URL",
+    });
     return [];
   }
 
@@ -112,8 +118,13 @@ export async function fetchUpcomingGoogleCalendarEvents(
         if (!res.ok) return;
         const text = await res.text();
         allEvents.push(...parseIcsEvents(text));
-      } catch {
-        // ignore network/timeout errors gracefully
+      } catch (err) {
+        logError(err, {
+          context: "gcal.fetchIcsFeed",
+          status: 503,
+          code: "GCAL_ICS_FETCH_FAILED",
+          extra: { source: src },
+        });
       }
     }),
   );

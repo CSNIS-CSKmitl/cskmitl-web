@@ -1,11 +1,15 @@
 ﻿<script lang="ts">
   import { onMount } from 'svelte';
-  import AdminNav from '$lib/components/AdminNav.svelte';
-  import Skeleton from '$lib/components/Skeleton.svelte';
-  import AdminLoginCard from '$lib/components/admin/AdminLoginCard.svelte';
-  import AdminPassionGroups from '$lib/components/admin/AdminPassionGroups.svelte';
-  import AdminServices from '$lib/components/admin/AdminServices.svelte';
-  import { Users, Layers, RefreshCw, X } from '@lucide/svelte';
+  import {
+    AdminNav,
+    AdminLoginCard,
+    AdminPassionGroups,
+    AdminServices
+  } from '$lib/components/admin';
+  import { Skeleton } from '$lib/components/ui';
+  import { extractErrorMessage } from '$lib/error';
+  import { toast } from '$lib/toast';
+  import { Users, Layers, RefreshCw } from '@lucide/svelte';
 
   let loggedIn = $state(false);
   let authChecking = $state(true);
@@ -19,15 +23,12 @@
   let passionRef: AdminPassionGroups | undefined = $state();
   let servicesRef: AdminServices | undefined = $state();
 
-  let notification = $state<{ type: 'success' | 'error'; text: string } | null>(null);
-  let notificationTimer: ReturnType<typeof setTimeout> | null = null;
-
   function notify(type: 'success' | 'error', text: string) {
-    if (notificationTimer) clearTimeout(notificationTimer);
-    notification = { type, text };
-    notificationTimer = setTimeout(() => {
-      notification = null;
-    }, 4000);
+    if (type === 'success') {
+      toast.success(text);
+    } else {
+      toast.error(text);
+    }
   }
 
   onMount(async () => {
@@ -40,8 +41,8 @@
         loggedIn = true;
         await refreshAll();
       }
-    } catch {
-      // not logged in
+    } catch (err) {
+      console.warn('[admin] auth check failed:', err);
     } finally {
       authChecking = false;
     }
@@ -55,8 +56,14 @@
     loadingGroups = true;
     try {
       const res = await fetch('/api/passion-group');
-      if (res.ok) passionGroups = await res.json();
-    } catch {
+      if (res.ok) {
+        passionGroups = await res.json();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        notify('error', extractErrorMessage(data, 'ไม่สามารถโหลดข้อมูล Passion Group ได้'));
+      }
+    } catch (err) {
+      console.error('[admin] loadGroups failed:', err);
       notify('error', 'ไม่สามารถโหลดข้อมูล Passion Group ได้');
     } finally {
       loadingGroups = false;
@@ -67,8 +74,14 @@
     loadingServices = true;
     try {
       const res = await fetch('/api/services');
-      if (res.ok) services = await res.json();
-    } catch {
+      if (res.ok) {
+        services = await res.json();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        notify('error', extractErrorMessage(data, 'ไม่สามารถโหลดข้อมูล Services ได้'));
+      }
+    } catch (err) {
+      console.error('[admin] loadServices failed:', err);
       notify('error', 'ไม่สามารถโหลดข้อมูล Services ได้');
     } finally {
       loadingServices = false;
@@ -82,7 +95,8 @@
       services = [];
       passionGroups = [];
       notify('success', 'ออกจากระบบแล้ว');
-    } catch {
+    } catch (err) {
+      console.error('[admin] logout failed:', err);
       notify('error', 'เกิดข้อผิดพลาดในการออกจากระบบ');
     }
   }
@@ -93,30 +107,6 @@
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
-  {#if notification}
-    <aside
-      aria-label="Notification"
-      class="animate-modal-in fixed bottom-6 right-6 z-50 flex max-w-sm items-center gap-3 rounded-xl border bg-[var(--surface)] px-4 py-3 shadow-md {notification.type === 'success'
-        ? 'border-[var(--border)] text-[var(--text)]'
-        : 'border-red-500/30 text-[var(--negative)]'}"
-    >
-      <span
-        class="size-2 rounded-full {notification.type === 'success'
-          ? 'bg-[var(--accent)]'
-          : 'bg-[var(--negative)]'}"
-      ></span>
-      <p class="flex-1 text-xs font-medium">{notification.text}</p>
-      <button
-        type="button"
-        onclick={() => (notification = null)}
-        class="text-[var(--text-muted)] hover:text-[var(--text)]"
-        aria-label="ปิดแจ้งเตือน"
-      >
-        <X size={14} />
-      </button>
-    </aside>
-  {/if}
-
   <AdminNav {loggedIn} onLogout={logout} />
 
   <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

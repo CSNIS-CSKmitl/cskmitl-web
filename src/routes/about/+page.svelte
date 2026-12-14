@@ -114,6 +114,8 @@
                   <img
                     src={person.avatar_url}
                     alt={person.name}
+                    loading="lazy"
+                    decoding="async"
                     class="h-full w-full object-cover"
                   />
                 {:else}

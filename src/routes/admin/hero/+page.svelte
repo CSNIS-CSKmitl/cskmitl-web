@@ -1,10 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AdminNav from '$lib/components/AdminNav.svelte';
-  import AdminAuthGate from '$lib/components/AdminAuthGate.svelte';
-  import AdminModal from '$lib/components/AdminModal.svelte';
-  import Skeleton from '$lib/components/Skeleton.svelte';
-  import ImageUpload from '$lib/components/ImageUpload.svelte';
+  import { AdminNav, AdminAuthGate, AdminModal, ImageUpload } from '$lib/components/admin';
+  import { Skeleton } from '$lib/components/ui';
+  import { extractErrorMessage } from '$lib/error';
+  import { toast } from '$lib/toast';
   import type { HeroSlide } from '$lib/types';
   import { Plus, Pencil, Trash2, Image } from '@lucide/svelte';
 
@@ -35,8 +34,18 @@
   });
 
   async function loadSlides() {
-    const res = await fetch('/api/hero?all=1');
-    if (res.ok) slides = await res.json();
+    try {
+      const res = await fetch('/api/hero?all=1');
+      if (res.ok) {
+        slides = await res.json();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        message = extractErrorMessage(data, 'ไม่สามารถโหลดข้อมูล Hero Slider ได้');
+      }
+    } catch (err) {
+      console.error('[admin/hero] loadSlides failed:', err);
+      message = 'ไม่สามารถเชื่อมต่อระบบเพื่อโหลดข้อมูลได้';
+    }
   }
 
   function openNew() {
@@ -86,10 +95,14 @@
 
     saving = false;
     if (res.ok) {
+      toast.success(editingId ? 'แก้ไขสไลด์เรียบร้อยแล้ว' : 'เพิ่มสไลด์เรียบร้อยแล้ว');
       showModal = false;
       await loadSlides();
     } else {
-      message = 'บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือข้อมูล';
+      const data = await res.json().catch(() => ({}));
+      const errMsg = extractErrorMessage(data, 'บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือข้อมูล');
+      message = errMsg;
+      toast.error(errMsg);
     }
   }
 
@@ -100,7 +113,15 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id })
     });
-    if (res.ok) await loadSlides();
+    if (res.ok) {
+      toast.success('ลบสไลด์เรียบร้อยแล้ว');
+      await loadSlides();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      const errMsg = extractErrorMessage(data, 'ลบสไลด์ไม่สำเร็จ');
+      message = errMsg;
+      toast.error(errMsg);
+    }
   }
 </script>
 
@@ -131,6 +152,10 @@
         </button>
       </div>
 
+      {#if message && !showModal}
+        <p class="mb-4 rounded-lg bg-destructive/10 p-3 text-xs text-destructive">{message}</p>
+      {/if}
+
       {#if slides.length === 0}
         <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center text-xs text-[var(--text-muted)]">
           ยังไม่มี Hero Slide ในระบบ
@@ -141,7 +166,7 @@
             <div class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
               <div class="aspect-video bg-[var(--raised)]">
                 {#if s.image_url}
-                  <img src={s.image_url} alt={s.title} class="h-full w-full object-cover" />
+                  <img src={s.image_url} alt={s.title} loading="lazy" decoding="async" class="h-full w-full object-cover" />
                 {:else}
                   <div class="flex h-full items-center justify-center text-[var(--text-muted)]">
                     <Image size={24} />
@@ -191,7 +216,7 @@
 <AdminModal bind:open={showModal} title={editingId ? 'แก้ไขสไลด์' : 'เพิ่มสไลด์ใหม่'} formId="heroForm" {saving}>
   <form id="heroForm" onsubmit={saveSlide} class="space-y-4">
     {#if message}
-      <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
+      <p class="rounded-lg bg-destructive/10 p-2.5 text-xs text-destructive">{message}</p>
     {/if}
     <div>
       <label for="hero-title" class="mb-1 block font-medium">หัวข้อหลัก *</label>

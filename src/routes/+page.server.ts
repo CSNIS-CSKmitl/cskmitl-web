@@ -1,17 +1,21 @@
 import type { PageServerLoad } from "./$types";
 import { getSiteSettings, mapAnnouncementPopup, mapHeroSlide, mapNewsArticle, pbFileUrl } from "$lib/server/cms";
 import { fetchUpcomingGoogleCalendarEvents, type CalendarEvent } from "$lib/server/gcal";
+import { logError } from "$lib/server/error";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const pb = locals.pb;
-  const settings = await getSiteSettings(pb);
+  const settings = await getSiteSettings(pb, locals.requestId);
 
   const [slides, news, newsEvents, gcalEvents, services, passionGroups, popup] = await Promise.all([
     pb
       .collection("hero_slides")
       .getFullList({ filter: "is_active = true", sort: "order" })
       .then((res) => res.map(mapHeroSlide))
-      .catch(() => []),
+      .catch((err) => {
+        logError(err, { context: "home.hero_slides", requestId: locals.requestId, status: 503, code: "HERO_FETCH_FAILED" });
+        return [];
+      }),
     pb
       .collection("news")
       .getList(1, 4, {
@@ -19,7 +23,10 @@ export const load: PageServerLoad = async ({ locals }) => {
         sort: "-is_pinned,-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
-      .catch(() => []),
+      .catch((err) => {
+        logError(err, { context: "home.news", requestId: locals.requestId, status: 503, code: "NEWS_FETCH_FAILED" });
+        return [];
+      }),
     pb
       .collection("news")
       .getList(1, 8, {
@@ -27,13 +34,19 @@ export const load: PageServerLoad = async ({ locals }) => {
         sort: "event_start,-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
-      .catch(() => []),
+      .catch((err) => {
+        logError(err, { context: "home.events", requestId: locals.requestId, status: 503, code: "EVENTS_FETCH_FAILED" });
+        return [];
+      }),
     fetchUpcomingGoogleCalendarEvents(settings?.calendar_embed_url, 12),
     pb
       .collection("services")
       .getList(1, 4, { sort: "-created" })
       .then((res) => ({ items: res.items as unknown as any[], total: res.totalItems }))
-      .catch(() => ({ items: [] as any[], total: 0 })),
+      .catch((err) => {
+        logError(err, { context: "home.services", requestId: locals.requestId, status: 503, code: "SERVICES_FETCH_FAILED" });
+        return { items: [] as any[], total: 0 };
+      }),
     pb
       .collection("passion_group")
       .getList(1, 4, {
@@ -52,12 +65,18 @@ export const load: PageServerLoad = async ({ locals }) => {
         }),
         total: res.totalItems,
       }))
-      .catch(() => ({ items: [], total: 0 })),
+      .catch((err) => {
+        logError(err, { context: "home.passion_group", requestId: locals.requestId, status: 503, code: "PASSION_GROUP_FETCH_FAILED" });
+        return { items: [], total: 0 };
+      }),
     pb
       .collection("popups")
       .getList(1, 1, { filter: "is_active = true", sort: "-created" })
       .then((res) => (res.items[0] ? mapAnnouncementPopup(res.items[0]) : null))
-      .catch(() => null),
+      .catch((err) => {
+        logError(err, { context: "home.popups", requestId: locals.requestId, status: 503, code: "POPUPS_FETCH_FAILED" });
+        return null;
+      }),
   ]);
 
   const mergedEvents: CalendarEvent[] = [

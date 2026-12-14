@@ -1,6 +1,12 @@
 import type { Handle } from "@sveltejs/kit";
 import { createPb } from "$lib/pb/server";
 import { getUserRoles, isServicesAdmin } from "$lib/roles";
+import {
+  SERVICE_NAME,
+  createHandleError,
+  generateRequestId,
+  logError,
+} from "$lib/server/error";
 
 function resolveEmail(record: any): string {
   if (record.email) return record.email;
@@ -9,6 +15,8 @@ function resolveEmail(record: any): string {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+  const requestId = generateRequestId();
+  event.locals.requestId = requestId;
   event.locals.pb = createPb(event);
 
   const pb = event.locals.pb;
@@ -30,7 +38,16 @@ export const handle: Handle = async ({ event, resolve }) => {
         roles: getUserRoles(full),
         isAdmin: isAdm,
       };
-    } catch {
+    } catch (err) {
+      logError(err, {
+        service: SERVICE_NAME,
+        context: "hooks.authRefresh",
+        requestId,
+        status: 401,
+        code: "AUTH_REFRESH_FAILED",
+        method: event.request.method,
+        path: event.url.pathname,
+      });
       pb.authStore.clear();
       event.locals.user = null;
     }
@@ -39,5 +56,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   const response = await resolve(event);
+  if (!response.headers.has("x-request-id")) {
+    response.headers.set("x-request-id", requestId);
+  }
   return response;
 };
+
+export const handleError = createHandleError(SERVICE_NAME);

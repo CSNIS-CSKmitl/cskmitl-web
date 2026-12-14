@@ -1,5 +1,6 @@
 import type PocketBase from "pocketbase";
 import type { AnnouncementPopup, HeroSlide, NewsArticle, SiteSettings, StaffMember } from "$lib/types";
+import { logError } from "$lib/server/error";
 
 export function pbFileUrl(collection: string, recordId: string, filename?: string): string {
   if (!filename) return "";
@@ -62,7 +63,10 @@ export function mapStaffMember(record: any): StaffMember {
   };
 }
 
-export async function getSiteSettings(pb: PocketBase): Promise<SiteSettings | null> {
+export async function getSiteSettings(
+  pb: PocketBase,
+  requestId?: string,
+): Promise<SiteSettings | null> {
   try {
     const records = await pb.collection("site_settings").getList(1, 1);
     const r = records.items[0];
@@ -88,7 +92,13 @@ export async function getSiteSettings(pb: PocketBase): Promise<SiteSettings | nu
       calendar_embed_url: r.calendar_embed_url ?? "",
       footer_note: r.footer_note ?? "",
     };
-  } catch {
+  } catch (err) {
+    logError(err, {
+      context: "cms.getSiteSettings",
+      requestId,
+      status: 503,
+      code: "SETTINGS_FETCH_FAILED",
+    });
     return null;
   }
 }

@@ -3,6 +3,7 @@ import type { RecordModel } from "pocketbase";
 import { env } from "$env/dynamic/private";
 import type { RequestEvent } from "@sveltejs/kit";
 import { AUTH_COOKIE } from "../constants";
+import { logError } from "$lib/server/error";
 
 interface StoredAuth {
   token: string;
@@ -16,13 +17,22 @@ export function createPb(event: RequestEvent): PocketBase {
 
   const raw = event.cookies.get(AUTH_COOKIE);
   if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as StoredAuth;
-      if (parsed?.token) {
-        pb.authStore.save(parsed.token, parsed.record);
+    if (raw.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(raw) as StoredAuth;
+        if (parsed?.token) {
+          pb.authStore.save(parsed.token, parsed.record);
+        }
+      } catch (err) {
+        logError(err, {
+          context: "pb.createPb.parseCookie",
+          requestId: event.locals.requestId,
+          status: 400,
+          code: "INVALID_AUTH_COOKIE",
+        });
+        pb.authStore.save(raw, null);
       }
-    } catch {
-      // Fallback: check if raw token string
+    } else {
       pb.authStore.save(raw, null);
     }
   }

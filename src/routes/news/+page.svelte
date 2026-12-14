@@ -1,5 +1,5 @@
 <script lang="ts">
-  import NewsCard from '$lib/components/NewsCard.svelte';
+  import { NewsCard } from '$lib/components/cards';
   import { Search, Newspaper } from '@lucide/svelte';
 
   let { data } = $props();

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AdminNav from '$lib/components/AdminNav.svelte';
-  import AdminAuthGate from '$lib/components/AdminAuthGate.svelte';
-  import RichTextEditor from '$lib/components/RichTextEditor.svelte';
-  import Skeleton from '$lib/components/Skeleton.svelte';
+  import { AdminNav, AdminAuthGate, RichTextEditor } from '$lib/components/admin';
+  import { Skeleton } from '$lib/components/ui';
+  import { extractErrorMessage } from '$lib/error';
+  import { toast } from '$lib/toast';
   import type { SiteSettings } from '$lib/types';
   import { Loader2, Save, CheckCircle2 } from '@lucide/svelte';
 
@@ -35,14 +35,22 @@
   });
 
   onMount(async () => {
-    const authRes = await fetch('/api/auth');
-    if (authRes.ok) {
-      authorized = true;
-      const res = await fetch('/api/settings');
-      if (res.ok) {
-        const data = await res.json();
-        if (data) form = { ...form, ...data };
+    try {
+      const authRes = await fetch('/api/auth');
+      if (authRes.ok) {
+        authorized = true;
+        const res = await fetch('/api/settings');
+        if (res.ok) {
+          const data = await res.json();
+          if (data) form = { ...form, ...data };
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          errorMsg = extractErrorMessage(errData, 'ไม่สามารถโหลดการตั้งค่าเว็บไซต์ได้');
+        }
       }
+    } catch (err) {
+      console.error('[admin/settings] init failed:', err);
+      errorMsg = 'ไม่สามารถเชื่อมต่อระบบเพื่อโหลดการตั้งค่าได้';
     }
     loading = false;
   });
@@ -64,8 +72,11 @@
       const updated = await res.json();
       form = { ...form, ...updated };
       saved = true;
+      toast.success('บันทึกการตั้งค่าเรียบร้อยแล้ว');
     } else {
-      errorMsg = 'บันทึกการตั้งค่าไม่สำเร็จ';
+      const data = await res.json().catch(() => ({}));
+      errorMsg = extractErrorMessage(data, 'บันทึกการตั้งค่าไม่สำเร็จ');
+      toast.error(errorMsg);
     }
   }
 </script>

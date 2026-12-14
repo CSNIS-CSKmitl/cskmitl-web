@@ -1,5 +1,6 @@
 import type { PageServerLoad } from "./$types";
 import { mapNewsArticle, mapStaffMember, sanitizeFilterValue } from "$lib/server/cms";
+import { logError } from "$lib/server/error";
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   const q = url.searchParams.get("q")?.trim() || "";
@@ -18,7 +19,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         sort: "-published_at",
       })
       .then((res) => res.items.map(mapNewsArticle))
-      .catch(() => []),
+      .catch((err) => {
+        logError(err, { context: "search.news", requestId: locals.requestId, status: 503, code: "SEARCH_NEWS_FAILED" });
+        return [];
+      }),
     pb
       .collection("services")
       .getList(1, 20, {
@@ -26,7 +30,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         sort: "-created",
       })
       .then((res) => res.items as unknown as any[])
-      .catch(() => [] as any[]),
+      .catch((err) => {
+        logError(err, { context: "search.services", requestId: locals.requestId, status: 503, code: "SEARCH_SERVICES_FAILED" });
+        return [] as any[];
+      }),
     pb
       .collection("staff")
       .getList(1, 20, {
@@ -34,7 +41,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         sort: "order,name",
       })
       .then((res) => res.items.map(mapStaffMember))
-      .catch(() => []),
+      .catch((err) => {
+        logError(err, { context: "search.staff", requestId: locals.requestId, status: 503, code: "SEARCH_STAFF_FAILED" });
+        return [];
+      }),
     pb
       .collection("passion_group")
       .getList(1, 20, {
@@ -42,7 +52,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         sort: "-created",
       })
       .then((res) => res.items)
-      .catch(() => []),
+      .catch((err) => {
+        logError(err, { context: "search.passion_group", requestId: locals.requestId, status: 503, code: "SEARCH_PASSION_GROUPS_FAILED" });
+        return [];
+      }),
   ]);
 
   return { q, news, services, staff, passionGroups };

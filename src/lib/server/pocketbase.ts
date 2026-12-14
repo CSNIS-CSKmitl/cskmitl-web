@@ -1,7 +1,7 @@
 import PocketBase from "pocketbase";
-import { json } from "@sveltejs/kit";
 import { env } from "$env/dynamic/private";
 import { isServicesAdmin } from "$lib/roles";
+import { jsonErrorResponse, logError } from "$lib/server/error";
 
 export function formatPbError(err: unknown, fallback: string): string {
   const e = err as any;
@@ -16,9 +16,22 @@ export function formatPbError(err: unknown, fallback: string): string {
   return msg ? `${fallback}: ${msg}` : fallback;
 }
 
-export function apiError(context: string, err: unknown, fallback: string, status = 400) {
-  console.error(`[${context}]`, err);
-  return json({ error: formatPbError(err, fallback) }, { status });
+export function apiError(
+  context: string,
+  err: unknown,
+  fallback: string,
+  status = 400,
+  requestId?: string,
+  code = "API_ERROR",
+) {
+  return jsonErrorResponse({
+    err,
+    context,
+    code,
+    message: fallback,
+    status,
+    requestId,
+  });
 }
 
 export function createPocketBase() {
@@ -35,7 +48,12 @@ export function extractTokenFromCookie(cookieHeader: string | null): string {
       if (typeof parsed?.token === "string") return parsed.token;
     }
     return decoded;
-  } catch {
+  } catch (err) {
+    logError(err, {
+      context: "pocketbase.extractTokenFromCookie",
+      status: 400,
+      code: "INVALID_AUTH_COOKIE",
+    });
     return raw;
   }
 }
@@ -51,14 +69,20 @@ export function isAdmin(record: any) {
   return isServicesAdmin(record);
 }
 
-export async function adminActorId(pb: PocketBase): Promise<string | null> {
+export async function adminActorId(pb: PocketBase, requestId?: string): Promise<string | null> {
   if (!pb.authStore.isValid) return null;
   try {
     const auth = await pb
       .collection("users")
       .authRefresh({ expand: "user_type" });
     return isAdmin(auth.record) ? auth.record.id : null;
-  } catch {
+  } catch (err) {
+    logError(err, {
+      context: "pocketbase.adminActorId",
+      requestId,
+      status: 401,
+      code: "ADMIN_AUTH_REFRESH_FAILED",
+    });
     return null;
   }
 }

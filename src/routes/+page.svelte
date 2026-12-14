@@ -1,10 +1,7 @@
 <script lang="ts">
-  import HeroSlider from '$lib/components/HeroSlider.svelte';
-  import KeycapBanner from '$lib/components/KeycapBanner.svelte';
-  import AnnouncementPopup from '$lib/components/AnnouncementPopup.svelte';
-  import ServiceCard from '$lib/components/ServiceCard.svelte';
-  import NewsCard from '$lib/components/NewsCard.svelte';
-  import UpcomingCalendarPanel from '$lib/components/UpcomingCalendarPanel.svelte';
+  import { HeroSlider, KeycapBanner, UpcomingCalendarPanel } from '$lib/components/home';
+  import { AnnouncementPopup } from '$lib/components/layout';
+  import { ServiceCard, NewsCard } from '$lib/components/cards';
   import { stripHtml, formatThaiDate } from '$lib/utils/sanitize';
   import {
     ArrowRight,
@@ -153,6 +150,8 @@
                       <img
                         src={group.image_url}
                         alt={group.name || group.title}
+                        loading="lazy"
+                        decoding="async"
                         class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     {:else}

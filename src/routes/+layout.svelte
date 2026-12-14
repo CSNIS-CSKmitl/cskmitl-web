@@ -2,8 +2,9 @@
   import '../app.css';
   import { ModeWatcher, toggleMode, mode } from 'mode-watcher';
   import { page, navigating } from '$app/state';
-  import { goto } from '$app/navigation';
+  import { goto, onNavigate } from '$app/navigation';
   import { version } from '$app/environment';
+  import { Toaster } from '$lib/components/layout';
   import {
     Search,
     Sun,
@@ -57,11 +58,25 @@
     mobileMenuOpen = false;
     goto(`/search?q=${encodeURIComponent(q)}`);
   }
+
+  onNavigate((navigation) => {
+    if (!document.startViewTransition) return;
+    if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await navigation.complete;
+      });
+    });
+  });
 </script>
 
 <svelte:window onpointerdown={handleGlobalPointerDown} />
 
 <ModeWatcher />
+<Toaster />
 
 {#each ripples as r (r.id)}
   <span class="click-ripple-dot" style="left: {r.x}px; top: {r.y}px;"></span>
@@ -198,7 +213,7 @@
         <div class="grid gap-8 md:grid-cols-3">
           <div class="space-y-3">
             <div class="flex items-center gap-3">
-              <img src="/logocs.png" alt="CS KMITL Logo" class="size-9 object-contain" />
+              <img src="/logocs.png" alt="CS KMITL Logo" loading="lazy" decoding="async" class="size-9 object-contain" />
               <div>
                 <p class="text-sm font-semibold text-[var(--text)]">
                   {settings?.site_name || 'CS KMITL'}

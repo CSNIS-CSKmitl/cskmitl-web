@@ -1,10 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AdminNav from '$lib/components/AdminNav.svelte';
-  import AdminAuthGate from '$lib/components/AdminAuthGate.svelte';
-  import AdminModal from '$lib/components/AdminModal.svelte';
-  import Skeleton from '$lib/components/Skeleton.svelte';
-  import ImageUpload from '$lib/components/ImageUpload.svelte';
+  import { AdminNav, AdminAuthGate, AdminModal, ImageUpload } from '$lib/components/admin';
+  import { Skeleton } from '$lib/components/ui';
+  import { extractErrorMessage } from '$lib/error';
+  import { toast } from '$lib/toast';
   import type { StaffMember } from '$lib/types';
   import { Plus, Pencil, Trash2, UserRound } from '@lucide/svelte';
 
@@ -38,8 +37,18 @@
   });
 
   async function loadStaff() {
-    const res = await fetch('/api/staff?all=1');
-    if (res.ok) members = await res.json();
+    try {
+      const res = await fetch('/api/staff?all=1');
+      if (res.ok) {
+        members = await res.json();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        message = extractErrorMessage(data, 'ไม่สามารถโหลดข้อมูลบุคลากรได้');
+      }
+    } catch (err) {
+      console.error('[admin/staff] loadStaff failed:', err);
+      message = 'ไม่สามารถเชื่อมต่อระบบเพื่อโหลดข้อมูลได้';
+    }
   }
 
   function openNew() {
@@ -98,10 +107,13 @@
 
     saving = false;
     if (res.ok) {
+      toast.success(editingId ? 'แก้ไขข้อมูลบุคลากรเรียบร้อยแล้ว' : 'เพิ่มข้อมูลบุคลากรเรียบร้อยแล้ว');
       showModal = false;
       await loadStaff();
     } else {
-      message = 'บันทึกไม่สำเร็จ กรุณาตรวจสอบข้อมูล';
+      const data = await res.json().catch(() => ({}));
+      message = extractErrorMessage(data, 'บันทึกไม่สำเร็จ กรุณาตรวจสอบข้อมูล');
+      toast.error(message);
     }
   }
 
@@ -112,7 +124,14 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id })
     });
-    if (res.ok) await loadStaff();
+    if (res.ok) {
+      toast.success('ลบข้อมูลบุคลากรเรียบร้อยแล้ว');
+      await loadStaff();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      message = extractErrorMessage(data, 'ลบข้อมูลไม่สำเร็จ');
+      toast.error(message);
+    }
   }
 </script>
 
@@ -143,6 +162,10 @@
         </button>
       </div>
 
+      {#if message && !showModal}
+        <p class="mb-4 rounded-lg bg-destructive/10 p-3 text-xs text-destructive">{message}</p>
+      {/if}
+
       {#if members.length === 0}
         <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center text-xs text-[var(--text-muted)]">
           ยังไม่มีข้อมูลบุคลากรในระบบ
@@ -154,7 +177,7 @@
               <div class="flex items-start gap-3">
                 <div class="size-12 shrink-0 overflow-hidden rounded-lg bg-[var(--raised)]">
                   {#if m.avatar_url}
-                    <img src={m.avatar_url} alt={m.name} class="h-full w-full object-cover" />
+                    <img src={m.avatar_url} alt={m.name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
                   {:else}
                     <div class="flex h-full items-center justify-center text-[var(--text-muted)]">
                       <UserRound size={20} />
@@ -199,7 +222,7 @@
 <AdminModal bind:open={showModal} title={editingId ? 'แก้ไขข้อมูลบุคลากร' : 'เพิ่มบุคลากรใหม่'} formId="staffForm" {saving}>
   <form id="staffForm" onsubmit={saveMember} class="space-y-3.5">
         {#if message}
-          <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
+          <p class="rounded-lg bg-destructive/10 p-2.5 text-xs text-destructive">{message}</p>
         {/if}
         <div class="grid gap-3 sm:grid-cols-2">
           <div>

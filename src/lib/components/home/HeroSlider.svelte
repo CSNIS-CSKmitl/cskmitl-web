@@ -82,13 +82,15 @@
       onemblaInit={onInit}
     >
       <div class="flex">
-        {#each slides as slide (slide.id)}
+        {#each slides as slide, i (slide.id)}
           <div class="relative min-w-0 flex-[0_0_100%]">
             <div class="relative flex min-h-[340px] items-center sm:min-h-[480px]">
               {#if slide.image_url}
                 <img
                   src={slide.image_url}
                   alt={slide.title}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   class="absolute inset-0 h-full w-full object-cover"
                 />
                 <div

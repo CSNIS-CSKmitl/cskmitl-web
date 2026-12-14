@@ -1,8 +1,9 @@
-import { error, redirect } from "@sveltejs/kit";
+import { error, isHttpError, redirect } from "@sveltejs/kit";
 import { createPocketBase, isAdmin } from "$lib/server/pocketbase";
+import { logError } from "$lib/server/error";
 import type { RequestHandler } from "./$types";
 
-export const GET: RequestHandler = async ({ cookies, url }) => {
+export const GET: RequestHandler = async ({ cookies, url, locals }) => {
   const raw = cookies.get("oidc_flow");
   cookies.delete("oidc_flow", { path: "/auth" });
 
@@ -14,8 +15,18 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
   };
   try {
     flow = JSON.parse(raw || "");
-  } catch {
-    error(400, "กรุณาเริ่มเข้าสู่ระบบใหม่");
+  } catch (err) {
+    logError(err, {
+      context: "auth/callback parseFlow",
+      requestId: locals.requestId,
+      status: 400,
+      code: "OIDC_FLOW_INVALID",
+    });
+    error(400, {
+      message: "กรุณาเริ่มเข้าสู่ระบบใหม่",
+      code: "OIDC_FLOW_INVALID",
+      requestId: locals.requestId,
+    });
   }
 
   const code = url.searchParams.get("code");
@@ -27,7 +38,11 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
     state !== flow.state ||
     flow.redirectUrl !== `${url.origin}/auth/callback`
   ) {
-    error(400, "ข้อมูล OIDC ไม่ถูกต้อง");
+    error(400, {
+      message: "ข้อมูล OIDC ไม่ถูกต้อง",
+      code: "OIDC_STATE_MISMATCH",
+      requestId: locals.requestId,
+    });
   }
 
   const pb = createPocketBase();
@@ -41,7 +56,11 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 
     if (!isAdmin(user)) {
       pb.authStore.clear();
-      error(403, "บัญชีนี้ไม่มีสิทธิ์ admin");
+      error(403, {
+        message: "บัญชีนี้ไม่มีสิทธิ์ admin",
+        code: "FORBIDDEN",
+        requestId: locals.requestId,
+      });
     }
 
     cookies.set("pb_auth", pb.authStore.token, {
@@ -52,8 +71,18 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
       maxAge: 60 * 60 * 24,
     });
   } catch (e) {
-    if ((e as { status?: number }).status === 403) throw e;
-    error(401, "เข้าสู่ระบบผ่าน OIDC ไม่สำเร็จ");
+    if (isHttpError(e)) throw e;
+    logError(e, {
+      context: "auth/callback exchange",
+      requestId: locals.requestId,
+      status: 401,
+      code: "OIDC_AUTH_FAILED",
+    });
+    error(401, {
+      message: "เข้าสู่ระบบผ่าน OIDC ไม่สำเร็จ",
+      code: "OIDC_AUTH_FAILED",
+      requestId: locals.requestId,
+    });
   }
 
   redirect(303, "/admin");

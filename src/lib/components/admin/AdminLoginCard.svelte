@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { extractErrorMessage } from '$lib/error';
+
   let {
     onSuccess,
     onNotify
@@ -19,16 +21,17 @@
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (response.ok && data.ok) {
         onNotify('success', 'เข้าสู่ระบบสำเร็จ');
         email = '';
         password = '';
         await onSuccess();
       } else {
-        onNotify('error', data.error || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+        onNotify('error', extractErrorMessage(data, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'));
       }
-    } catch {
+    } catch (err) {
+      console.error('[AdminLoginCard] login failed:', err);
       onNotify('error', 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
     } finally {
       loginLoading = false;

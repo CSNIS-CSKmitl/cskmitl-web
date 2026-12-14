@@ -1,4 +1,5 @@
 import type { RequestHandler } from "./$types";
+import { logError } from "$lib/server/error";
 
 export const GET: RequestHandler = async ({ locals, url }) => {
   const origin = url.origin;
@@ -14,7 +15,13 @@ export const GET: RequestHandler = async ({ locals, url }) => {
       slug: r.slug || r.id,
       updated: r.updated,
     }));
-  } catch {
+  } catch (err) {
+    logError(err, {
+      context: "sitemap.xml.news",
+      requestId: locals.requestId,
+      status: 503,
+      code: "SITEMAP_NEWS_FETCH_FAILED",
+    });
     newsSlugs = [];
   }
 

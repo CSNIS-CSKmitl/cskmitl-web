@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Search, ArrowUpRight, Users } from '@lucide/svelte';
-  import Skeleton from '$lib/components/Skeleton.svelte';
+  import { Skeleton } from '$lib/components/ui';
+  import { extractErrorMessage } from '$lib/error';
   import { sanitizeHtml } from '$lib/utils/sanitize';
 
   let groups = $state<any[]>([]);
   let loading = $state(true);
+  let errorMessage = $state('');
   let searchQuery = $state('');
 
   const excludedGroups = new Set(['7uhcfkj5an632r8', '000000000000006']);
@@ -16,9 +18,13 @@
       if (response.ok) {
         const data = await response.json();
         groups = data.filter((group: any) => !excludedGroups.has(group.id));
+      } else {
+        const errData = await response.json().catch(() => ({}));
+        errorMessage = extractErrorMessage(errData, 'ไม่สามารถโหลดข้อมูล Passion Group ได้');
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error('[passion-group] fetch failed:', err);
+      errorMessage = 'ไม่สามารถเชื่อมต่อระบบเพื่อโหลดข้อมูลได้';
     } finally {
       loading = false;
     }
@@ -93,6 +99,10 @@
   <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
     {#if loading}
       <Skeleton count={6} variant="card" />
+    {:else if errorMessage}
+      <div class="rounded-2xl border border-destructive/30 bg-destructive/10 py-10 text-center text-sm text-destructive">
+        {errorMessage}
+      </div>
     {:else if filteredGroups.length === 0}
       <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] py-14 text-center">
         <div class="mx-auto mb-3 grid size-10 place-items-center rounded-xl bg-[var(--raised)] text-[var(--text-muted)]">
@@ -115,6 +125,7 @@
                   src={group.image_url}
                   alt={group.name || group.title || 'Passion Group'}
                   loading="lazy"
+                  decoding="async"
                   class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
                 />
               {:else}
