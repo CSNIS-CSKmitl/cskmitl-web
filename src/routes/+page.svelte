@@ -88,9 +88,9 @@
   <!-- Services Portal & Passion Group Quick Access -->
   <section class="border-y border-[var(--border)] bg-[var(--surface)] py-14">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <div class="grid gap-10 lg:grid-cols-2">
+      <div class="grid items-stretch gap-10 lg:grid-cols-2">
         <!-- Services Portal -->
-        <div class="space-y-5">
+        <div class="flex flex-col space-y-5">
           <div class="flex items-end justify-between gap-4">
             <div>
               <p class="font-mono text-xs text-[var(--accent-ink)]">SERVICES PORTAL</p>
@@ -113,7 +113,7 @@
               ยังไม่มีบริการในระบบ
             </div>
           {:else}
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid flex-1 auto-rows-fr gap-3 sm:grid-cols-2">
               {#each data.featuredServices as service (service.id)}
                 <ServiceCard {service} />
               {/each}
@@ -122,7 +122,7 @@
         </div>
 
         <!-- Passion Groups -->
-        <div class="space-y-5">
+        <div class="flex flex-col space-y-5">
           <div class="flex items-end justify-between gap-4">
             <div>
               <p class="font-mono text-xs text-[var(--accent-ink)]">PASSION GROUPS</p>
@@ -140,38 +140,68 @@
           </div>
 
           {#if data.featuredGroups.length === 0}
-            <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-8 text-center text-xs text-[var(--text-muted)]">
+            <div class="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-8 text-center text-xs text-[var(--text-muted)]">
               <Users size={20} class="mx-auto mb-2" />
               ยังไม่มีข้อมูลกลุ่มความสนใจ
             </div>
           {:else}
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid flex-1 auto-rows-fr gap-3 sm:grid-cols-2">
               {#each data.featuredGroups as group (group.id)}
-                <div class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-                  <div>
-                    <h3 class="text-sm font-semibold text-[var(--text)]">
-                      {group.name || group.title}
-                    </h3>
-                    {#if group.owner_name}
-                      <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                        ผู้ดูแล: {group.owner_name}
-                      </p>
+                <div class="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/40 hover:shadow-md">
+                  <div class="h-24 w-full shrink-0 overflow-hidden border-b border-[var(--border)] bg-[var(--raised)]">
+                    {#if group.image_url}
+                      <img
+                        src={group.image_url}
+                        alt={group.name || group.title}
+                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    {:else}
+                      <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--accent-soft)]/50 to-[var(--raised)] text-[var(--accent)]/70">
+                        <Users size={22} />
+                      </div>
                     {/if}
-                    <p class="mt-2 line-clamp-2 text-xs text-[var(--text-secondary)]">
-                      {stripHtml(group.description || group.detail)}
-                    </p>
                   </div>
-                  {#if group.link || group.url}
-                    <a
-                      href={group.link || group.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-                    >
-                      <span>เข้ากลุ่ม</span>
-                      <ArrowUpRight size={13} />
-                    </a>
-                  {/if}
+
+                  <div class="flex flex-1 flex-col justify-between p-3.5">
+                    <div>
+                      <h3 class="line-clamp-1 text-sm font-semibold text-[var(--text)]">
+                        {group.name || group.title}
+                      </h3>
+                      {#if group.owner_name}
+                        <p class="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">
+                          ผู้ดูแล: {group.owner_name}
+                        </p>
+                      {/if}
+                      {#if stripHtml(group.description || group.detail)}
+                        <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {stripHtml(group.description || group.detail)}
+                        </p>
+                      {/if}
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5 text-xs">
+                      <span class="text-[11px] text-[var(--text-muted)]">Passion Group</span>
+                      {#if group.link || group.url}
+                        <a
+                          href={group.link || group.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          class="inline-flex items-center gap-1 font-medium text-[var(--accent-ink)] hover:underline"
+                        >
+                          <span>เข้ากลุ่ม</span>
+                          <ArrowUpRight size={13} />
+                        </a>
+                      {:else}
+                        <a
+                          href="/passion-group"
+                          class="inline-flex items-center gap-1 font-medium text-[var(--accent-ink)] hover:underline"
+                        >
+                          <span>ดูเพิ่มเติม</span>
+                          <ArrowUpRight size={13} />
+                        </a>
+                      {/if}
+                    </div>
+                  </div>
                 </div>
               {/each}
             </div>

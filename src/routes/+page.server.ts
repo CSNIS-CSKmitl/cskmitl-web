@@ -1,5 +1,5 @@
 import type { PageServerLoad } from "./$types";
-import { getSiteSettings, mapAnnouncementPopup, mapHeroSlide, mapNewsArticle } from "$lib/server/cms";
+import { getSiteSettings, mapAnnouncementPopup, mapHeroSlide, mapNewsArticle, pbFileUrl } from "$lib/server/cms";
 import { fetchUpcomingGoogleCalendarEvents, type CalendarEvent } from "$lib/server/gcal";
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -40,7 +40,18 @@ export const load: PageServerLoad = async ({ locals }) => {
         filter: 'id != "7uhcfkj5an632r8" && id != "000000000000006"',
         sort: "-created",
       })
-      .then((res) => ({ items: res.items, total: res.totalItems }))
+      .then((res) => ({
+        items: res.items.map((record: any) => {
+          const fileUrl = record.image
+            ? pbFileUrl("passion_group", record.id, record.image)
+            : "";
+          return {
+            ...record,
+            image_url: fileUrl || record.image_url || "",
+          };
+        }),
+        total: res.totalItems,
+      }))
       .catch(() => ({ items: [], total: 0 })),
     pb
       .collection("popups")
