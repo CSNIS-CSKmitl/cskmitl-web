@@ -1,10 +1,12 @@
 import type { PageServerLoad } from "./$types";
-import { mapAnnouncementPopup, mapHeroSlide, mapNewsArticle } from "$lib/server/cms";
+import { getSiteSettings, mapAnnouncementPopup, mapHeroSlide, mapNewsArticle } from "$lib/server/cms";
+import { fetchUpcomingGoogleCalendarEvents, type CalendarEvent } from "$lib/server/gcal";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const pb = locals.pb;
+  const settings = await getSiteSettings(pb);
 
-  const [slides, news, upcomingEvents, services, passionGroups, popup] = await Promise.all([
+  const [slides, news, newsEvents, gcalEvents, services, passionGroups, popup] = await Promise.all([
     pb
       .collection("hero_slides")
       .getFullList({ filter: "is_active = true", sort: "order" })
@@ -26,6 +28,7 @@ export const load: PageServerLoad = async ({ locals }) => {
       })
       .then((res) => res.items.map(mapNewsArticle))
       .catch(() => []),
+    fetchUpcomingGoogleCalendarEvents(settings?.calendar_embed_url, 5),
     pb
       .collection("services")
       .getList(1, 4, { sort: "-created" })
@@ -46,10 +49,26 @@ export const load: PageServerLoad = async ({ locals }) => {
       .catch(() => null),
   ]);
 
+  const mergedEvents: CalendarEvent[] = [
+    ...gcalEvents,
+    ...newsEvents.map((n) => ({
+      id: n.id,
+      title: n.title,
+      start: n.event_start || n.published_at,
+      end: n.event_end,
+      location: n.event_location,
+      description: n.summary,
+      url: `/news/${encodeURIComponent(n.slug.includes("/") ? n.id : n.slug)}`,
+      source: "news" as const,
+    })),
+  ]
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
+    .slice(0, 5);
+
   return {
     slides,
     news,
-    upcomingEvents,
+    upcomingEvents: mergedEvents,
     servicesCount: services.total,
     featuredServices: services.items,
     passionGroupsCount: passionGroups.total,

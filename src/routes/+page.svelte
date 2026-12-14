@@ -20,6 +20,19 @@
 
   let { data } = $props();
   let settings = $derived(data.settings);
+
+  function daysUntilLabel(iso: string): string {
+    const target = new Date(iso);
+    if (Number.isNaN(target.getTime())) return '';
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+    const diffDays = Math.round((startOfTarget - startOfToday) / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return 'วันนี้';
+    if (diffDays === 1) return 'พรุ่งนี้';
+    if (diffDays > 1) return `อีก ${diffDays} วัน`;
+    return 'กำลังจัด';
+  }
 </script>
 
 <svelte:head>
@@ -113,46 +126,56 @@
         {:else}
           <div class="space-y-3">
             {#each data.upcomingEvents as ev (ev.id)}
+              {@const dayLabel = daysUntilLabel(ev.start)}
               <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-                <a
-                  href={`/news/${encodeURIComponent(ev.slug.includes('/') ? ev.id : ev.slug)}`}
-                  class="line-clamp-2 text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]"
-                >
-                  {ev.title}
-                </a>
+                <div class="flex items-start justify-between gap-2">
+                  {#if ev.url}
+                    <a
+                      href={ev.url}
+                      class="line-clamp-2 text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]"
+                    >
+                      {ev.title}
+                    </a>
+                  {:else}
+                    <p class="line-clamp-2 text-sm font-semibold text-[var(--text)]">
+                      {ev.title}
+                    </p>
+                  {/if}
+                  {#if dayLabel}
+                    <span class="shrink-0 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-ink)]">
+                      {dayLabel}
+                    </span>
+                  {/if}
+                </div>
                 <div class="mt-2 space-y-1 text-[11px] text-[var(--text-muted)]">
                   <p class="flex items-center gap-1.5">
                     <Calendar size={12} class="shrink-0 text-[var(--accent)]" />
                     <span>
-                      {ev.event_start
-                        ? new Date(ev.event_start).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })
-                        : formatThaiDate(ev.published_at)}
+                      {new Date(ev.start).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}
                     </span>
                   </p>
-                  {#if ev.event_location}
+                  {#if ev.location}
                     <p class="flex items-center gap-1.5 truncate">
                       <MapPin size={12} class="shrink-0 text-[var(--accent)]" />
-                      <span class="truncate">{ev.event_location}</span>
+                      <span class="truncate">{ev.location}</span>
                     </p>
                   {/if}
                 </div>
-                {#if ev.event_start}
-                  <a
-                    href={buildGoogleCalendarUrl({
-                      title: ev.title,
-                      start: ev.event_start,
-                      end: ev.event_end,
-                      location: ev.event_location,
-                      details: ev.summary
-                    })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
-                  >
-                    <CalendarPlus size={12} />
-                    <span>เพิ่มลง Google Calendar</span>
-                  </a>
-                {/if}
+                <a
+                  href={buildGoogleCalendarUrl({
+                    title: ev.title,
+                    start: ev.start,
+                    end: ev.end,
+                    location: ev.location,
+                    details: ev.description
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+                >
+                  <CalendarPlus size={12} />
+                  <span>เพิ่มลง Google Calendar</span>
+                </a>
               </div>
             {/each}
           </div>
