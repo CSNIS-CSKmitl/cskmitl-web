@@ -10,6 +10,7 @@
     Newspaper,
     Layers,
     Users,
+    CalendarDays,
     ArrowUpRight
   } from '@lucide/svelte';
 
@@ -171,4 +172,37 @@
       </div>
     </div>
   </section>
+
+  <!-- Department Google Calendar -->
+  {#if settings?.calendar_embed_url}
+    <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs text-[var(--accent-ink)]">DEPARTMENT CALENDAR</p>
+          <h2 class="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
+            <CalendarDays size={22} class="text-[var(--accent)]" />
+            <span>ปฏิทินกิจกรรมภาควิชา</span>
+          </h2>
+        </div>
+        <a
+          href={settings.calendar_embed_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+        >
+          <span>เปิดใน Google Calendar</span>
+          <ArrowUpRight size={14} />
+        </a>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-sm">
+        <iframe
+          src={settings.calendar_embed_url}
+          title="ปฏิทินกิจกรรมภาควิชา CS KMITL"
+          class="h-[480px] w-full rounded-xl border-0 sm:h-[560px]"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+  {/if}
 </main>

@@ -7,8 +7,9 @@
   import Skeleton from '$lib/components/Skeleton.svelte';
   import ImageUpload from '$lib/components/ImageUpload.svelte';
   import { formatThaiDate } from '$lib/utils/sanitize';
+  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
   import type { NewsArticle } from '$lib/types';
-  import { Plus, Pencil, Trash2, Pin } from '@lucide/svelte';
+  import { Plus, Pencil, Trash2, Pin, CalendarPlus } from '@lucide/svelte';
 
   let articles = $state<NewsArticle[]>([]);
   let loading = $state(true);
@@ -24,6 +25,9 @@
   let summary = $state('');
   let content = $state('');
   let publishedAt = $state('');
+  let eventStart = $state('');
+  let eventEnd = $state('');
+  let eventLocation = $state('');
   let isPinned = $state(false);
   let isPublished = $state(true);
   let coverFile = $state<File | null>(null);
@@ -45,6 +49,14 @@
     if (res.ok) articles = await res.json();
   }
 
+  function toLocalInput(iso: string): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+  }
+
   function openNew() {
     editingId = null;
     title = '';
@@ -53,6 +65,9 @@
     summary = '';
     content = '';
     publishedAt = new Date().toISOString().slice(0, 10);
+    eventStart = '';
+    eventEnd = '';
+    eventLocation = '';
     isPinned = false;
     isPublished = true;
     coverFile = null;
@@ -68,6 +83,9 @@
     summary = a.summary;
     content = a.content;
     publishedAt = a.published_at ? a.published_at.slice(0, 10) : '';
+    eventStart = toLocalInput(a.event_start);
+    eventEnd = toLocalInput(a.event_end);
+    eventLocation = a.event_location || '';
     isPinned = a.is_pinned;
     isPublished = a.is_published;
     coverFile = null;
@@ -87,6 +105,11 @@
     fd.set('summary', summary);
     fd.set('content', content);
     if (publishedAt) fd.set('published_at', `${publishedAt} 00:00:00.000Z`);
+    if (category === 'กิจกรรม') {
+      fd.set('event_start', eventStart ? new Date(eventStart).toISOString() : '');
+      fd.set('event_end', eventEnd ? new Date(eventEnd).toISOString() : '');
+      fd.set('event_location', eventLocation);
+    }
     fd.set('is_pinned', String(isPinned));
     fd.set('is_published', String(isPublished));
     if (coverFile) fd.set('cover_image', coverFile);
@@ -185,6 +208,23 @@
                   </td>
                   <td class="px-4 py-3 text-right">
                     <div class="inline-flex gap-1.5">
+                      {#if item.category === 'กิจกรรม' && item.event_start}
+                        <a
+                          href={buildGoogleCalendarUrl({
+                            title: item.title,
+                            start: item.event_start,
+                            end: item.event_end,
+                            location: item.event_location,
+                            details: item.summary
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="rounded-md border border-[var(--border)] p-1.5 text-[var(--accent-ink)] hover:bg-[var(--raised)]"
+                          title="เพิ่มลง Google Calendar"
+                        >
+                          <CalendarPlus size={13} />
+                        </a>
+                      {/if}
                       <button
                         type="button"
                         onclick={() => openEdit(item)}
@@ -260,6 +300,58 @@
             />
           </div>
         </div>
+
+        {#if category === 'กิจกรรม'}
+          <div class="space-y-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/40 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-semibold text-[var(--accent-ink)]">ข้อมูลกิจกรรม &amp; Google Calendar</p>
+              {#if title && eventStart}
+                <a
+                  href={buildGoogleCalendarUrl({
+                    title,
+                    start: eventStart ? new Date(eventStart).toISOString() : '',
+                    end: eventEnd ? new Date(eventEnd).toISOString() : '',
+                    location: eventLocation,
+                    details: summary
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 rounded-md bg-[var(--accent)] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
+                >
+                  <CalendarPlus size={12} />
+                  <span>เพิ่มลง Google Calendar</span>
+                </a>
+              {/if}
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block font-medium">วัน-เวลาเริ่มกิจกรรม</label>
+                <input
+                  type="datetime-local"
+                  bind:value={eventStart}
+                  class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block font-medium">วัน-เวลาสิ้นสุดกิจกรรม</label>
+                <input
+                  type="datetime-local"
+                  bind:value={eventEnd}
+                  class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block font-medium">สถานที่จัดกิจกรรม</label>
+              <input
+                type="text"
+                bind:value={eventLocation}
+                placeholder="เช่น อาคารพระจอมเกล้าฯ คณะวิทยาศาสตร์ สจล."
+                class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
+              />
+            </div>
+          </div>
+        {/if}
 
         <div>
           <label class="mb-1.5 block font-medium">ภาพหน้าปก</label>

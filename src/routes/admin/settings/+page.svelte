@@ -30,6 +30,7 @@
     youtube_url: '',
     instagram_url: '',
     github_url: '',
+    calendar_embed_url: '',
     footer_note: ''
   });
 
@@ -239,6 +240,18 @@
                 bind:value={form.github_url}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1 block font-medium">ลิงก์ฝัง Google Calendar (Embed URL)</label>
+              <input
+                type="url"
+                bind:value={form.calendar_embed_url}
+                placeholder="https://calendar.google.com/calendar/embed?src=..."
+                class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
+              />
+              <p class="mt-1 text-[11px] text-[var(--text-muted)]">
+                นำมาจาก Google Calendar &rarr; Settings &rarr; Integrate calendar &rarr; Embed code (เฉพาะ URL ใน src="...")
+              </p>
             </div>
           </div>
         </section>

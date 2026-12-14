@@ -84,6 +84,9 @@ const collections = [
       { name: "is_pinned", type: "bool", required: false },
       { name: "is_published", type: "bool", required: false },
       { name: "published_at", type: "date", required: false },
+      { name: "event_start", type: "date", required: false },
+      { name: "event_end", type: "date", required: false },
+      { name: "event_location", type: "text", required: false },
     ],
   },
   {
@@ -145,6 +148,7 @@ const collections = [
       { name: "youtube_url", type: "text", required: false },
       { name: "instagram_url", type: "text", required: false },
       { name: "github_url", type: "text", required: false },
+      { name: "calendar_embed_url", type: "text", required: false },
       { name: "footer_note", type: "text", required: false },
     ],
   },
@@ -191,10 +195,14 @@ async function main() {
   for (const col of collections) {
     const found = existingByName.get(col.name);
     if (found) {
-      const hasCreated = (found.fields || []).some((f) => f.name === "created");
-      const nextFields = hasCreated
-        ? found.fields
-        : [...(found.fields || []), ...autodateFields];
+      const existingFields = found.fields || [];
+      const existingFieldNames = new Set(existingFields.map((f) => f.name));
+      const missingFields = [...col.fields, ...autodateFields].filter(
+        (f) => !existingFieldNames.has(f.name),
+      );
+      const nextFields = missingFields.length
+        ? [...existingFields, ...missingFields]
+        : existingFields;
       await pb.collections.update(found.id, {
         fields: nextFields,
         listRule: col.listRule,
@@ -203,7 +211,9 @@ async function main() {
         updateRule: col.updateRule,
         deleteRule: col.deleteRule,
       });
-      console.log(`↻ อัปเดต Collection "${col.name}" (rules${hasCreated ? "" : " + created/updated"}) แล้ว`);
+      console.log(
+        `↻ อัปเดต Collection "${col.name}" (rules${missingFields.length ? ` + ${missingFields.length} fields` : ""}) แล้ว`,
+      );
       continue;
     }
     await pb.collections.create({

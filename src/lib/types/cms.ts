@@ -24,6 +24,9 @@ export interface NewsArticle {
   is_pinned: boolean;
   is_published: boolean;
   published_at: string;
+  event_start: string;
+  event_end: string;
+  event_location: string;
   created: string;
   updated: string;
 }
@@ -63,6 +66,7 @@ export interface SiteSettings {
   youtube_url: string;
   instagram_url: string;
   github_url: string;
+  calendar_embed_url: string;
   footer_note: string;
 }
 

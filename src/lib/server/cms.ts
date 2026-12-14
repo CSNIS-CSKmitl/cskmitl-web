@@ -35,6 +35,9 @@ export function mapNewsArticle(record: any): NewsArticle {
     is_pinned: Boolean(record.is_pinned),
     is_published: Boolean(record.is_published),
     published_at: record.published_at || record.created || "",
+    event_start: record.event_start ?? "",
+    event_end: record.event_end ?? "",
+    event_location: record.event_location ?? "",
     created: record.created ?? "",
     updated: record.updated ?? "",
   };
@@ -82,6 +85,7 @@ export async function getSiteSettings(pb: PocketBase): Promise<SiteSettings | nu
       youtube_url: r.youtube_url ?? "",
       instagram_url: r.instagram_url ?? "",
       github_url: r.github_url ?? "",
+      calendar_embed_url: r.calendar_embed_url ?? "",
       footer_note: r.footer_note ?? "",
     };
   } catch {
