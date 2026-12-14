@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { pbFromRequest, adminActorId, apiError } from "$lib/server/pocketbase";
 import { mapNewsArticle, sanitizeFilterValue } from "$lib/server/cms";
 import { insertGoogleCalendarEvent } from "$lib/server/gcal";
 import type { RequestHandler } from "./$types";
@@ -21,7 +21,8 @@ export const GET: RequestHandler = async ({ request, url }) => {
       ...(filters.length ? { filter: filters.join(" && ") } : {}),
     });
     return json(records.map(mapNewsArticle));
-  } catch {
+  } catch (err) {
+    console.error("[api/news GET]", err);
     return json([]);
   }
 };
@@ -63,8 +64,8 @@ export const POST: RequestHandler = async ({ request }) => {
       });
     }
     return json({ ...mapped, gcal_synced });
-  } catch {
-    return json({ error: "Create failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/news POST", err, "Create failed");
   }
 };
 
@@ -85,8 +86,8 @@ export const PATCH: RequestHandler = async ({ request }) => {
     }
     const record = await pb.collection("news").update(id, formData);
     return json(mapNewsArticle(record));
-  } catch {
-    return json({ error: "Update failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/news PATCH", err, "Update failed");
   }
 };
 
@@ -100,7 +101,7 @@ export const DELETE: RequestHandler = async ({ request }) => {
     const { id } = await request.json();
     await pb.collection("news").delete(id);
     return json({ ok: true });
-  } catch {
-    return json({ error: "Delete failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/news DELETE", err, "Delete failed");
   }
 };

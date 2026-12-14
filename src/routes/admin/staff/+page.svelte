@@ -203,8 +203,9 @@
         {/if}
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">ชื่อ-นามสกุล (ไทย) *</label>
+            <label for="staff-name" class="mb-1 block font-medium">ชื่อ-นามสกุล (ไทย) *</label>
             <input
+              id="staff-name"
               type="text"
               bind:value={name}
               required
@@ -212,8 +213,9 @@
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">ชื่อ-นามสกุล (อังกฤษ)</label>
+            <label for="staff-name-en" class="mb-1 block font-medium">ชื่อ-นามสกุล (อังกฤษ)</label>
             <input
+              id="staff-name-en"
               type="text"
               bind:value={nameEn}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
@@ -223,16 +225,18 @@
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">ตำแหน่ง</label>
+            <label for="staff-position" class="mb-1 block font-medium">ตำแหน่ง</label>
             <input
+              id="staff-position"
               type="text"
               bind:value={position}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">ประเภท</label>
+            <label for="staff-role-type" class="mb-1 block font-medium">ประเภท</label>
             <select
+              id="staff-role-type"
               bind:value={roleType}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             >
@@ -244,16 +248,18 @@
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">อีเมล</label>
+            <label for="staff-email" class="mb-1 block font-medium">อีเมล</label>
             <input
+              id="staff-email"
               type="email"
               bind:value={email}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">โทรศัพท์</label>
+            <label for="staff-phone" class="mb-1 block font-medium">โทรศัพท์</label>
             <input
+              id="staff-phone"
               type="text"
               bind:value={phone}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
@@ -262,8 +268,9 @@
         </div>
 
         <div>
-          <label class="mb-1 block font-medium">ความเชี่ยวชาญ / งานวิจัย</label>
+          <label for="staff-research" class="mb-1 block font-medium">ความเชี่ยวชาญ / งานวิจัย</label>
           <textarea
+            id="staff-research"
             bind:value={researchInterests}
             rows="2"
             class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
@@ -272,8 +279,9 @@
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">ลำดับ</label>
+            <label for="staff-order" class="mb-1 block font-medium">ลำดับ</label>
             <input
+              id="staff-order"
               type="number"
               bind:value={order}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
@@ -288,7 +296,7 @@
         </div>
 
         <div>
-          <label class="mb-1.5 block font-medium">รูปโปรไฟล์</label>
+          <span class="mb-1.5 block font-medium">รูปโปรไฟล์</span>
           <ImageUpload bind:file={avatarFile} currentUrl={currentAvatarUrl} label="เลือกรูปโปรไฟล์บุคลากร" />
         </div>
 

@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { adminActorId, pbFromRequest } from "$lib/server/pocketbase";
+import { adminActorId, pbFromRequest, apiError } from "$lib/server/pocketbase";
 import { pbFileUrl } from "$lib/server/cms";
 import type { RequestHandler } from "./$types";
 
@@ -23,8 +23,8 @@ export const GET: RequestHandler = async ({ request }) => {
       .collection("passion_group")
       .getFullList({ sort: "-created", ...(expand ? { expand } : {}) });
     return json(records.map(mapPassionGroup));
-  } catch {
-    return json({ error: "Passion Group unavailable" }, { status: 503 });
+  } catch (err) {
+    return apiError("api/passion-group GET", err, "Passion Group unavailable", 503);
   }
 };
 
@@ -51,8 +51,8 @@ export const POST: RequestHandler = async ({ request }) => {
         .create({ ...data, created_by: actorId, updated_by: actorId });
     }
     return json(mapPassionGroup(record));
-  } catch {
-    return json({ error: "Create failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/passion-group POST", err, "Create failed");
   }
 };
 
@@ -81,8 +81,8 @@ export const PATCH: RequestHandler = async ({ request }) => {
         .update(id, { ...data, updated_by: actorId });
     }
     return json(mapPassionGroup(record));
-  } catch {
-    return json({ error: "Update failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/passion-group PATCH", err, "Update failed");
   }
 };
 
@@ -98,7 +98,7 @@ export const DELETE: RequestHandler = async ({ request }) => {
     const { id } = await request.json();
     await pb.collection("passion_group").delete(id);
     return json({ ok: true });
-  } catch {
-    return json({ error: "Delete failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/passion-group DELETE", err, "Delete failed");
   }
 };

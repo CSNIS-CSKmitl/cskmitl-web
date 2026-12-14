@@ -5,7 +5,11 @@
   import { goto } from '$app/navigation';
 
   let { data } = $props();
-  let query = $state(data.q || '');
+  let query = $state('');
+
+  $effect(() => {
+    query = data.q || '';
+  });
 
   function submitSearch(e: SubmitEvent) {
     e.preventDefault();

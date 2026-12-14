@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { pbFromRequest, adminActorId, apiError } from "$lib/server/pocketbase";
 import { mapHeroSlide } from "$lib/server/cms";
 import type { RequestHandler } from "./$types";
 
@@ -12,7 +12,8 @@ export const GET: RequestHandler = async ({ request, url }) => {
       ...(all ? {} : { filter: "is_active = true" }),
     });
     return json(records.map(mapHeroSlide));
-  } catch {
+  } catch (err) {
+    console.error("[api/hero GET]", err);
     return json([]);
   }
 };
@@ -27,8 +28,8 @@ export const POST: RequestHandler = async ({ request }) => {
     const formData = await request.formData();
     const record = await pb.collection("hero_slides").create(formData);
     return json(mapHeroSlide(record));
-  } catch {
-    return json({ error: "Create failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/hero POST", err, "Create failed");
   }
 };
 
@@ -45,8 +46,8 @@ export const PATCH: RequestHandler = async ({ request }) => {
     formData.delete("id");
     const record = await pb.collection("hero_slides").update(id, formData);
     return json(mapHeroSlide(record));
-  } catch {
-    return json({ error: "Update failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/hero PATCH", err, "Update failed");
   }
 };
 
@@ -60,7 +61,7 @@ export const DELETE: RequestHandler = async ({ request }) => {
     const { id } = await request.json();
     await pb.collection("hero_slides").delete(id);
     return json({ ok: true });
-  } catch {
-    return json({ error: "Delete failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/hero DELETE", err, "Delete failed");
   }
 };

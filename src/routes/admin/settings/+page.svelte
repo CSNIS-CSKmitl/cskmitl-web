@@ -96,32 +96,36 @@
           <h2 class="text-sm font-semibold text-[var(--text)]">ข้อมูลทั่วไป & แบรนด์</h2>
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block font-medium">ชื่อเว็บไซต์ / ภาควิชา</label>
+              <label for="set-site-name" class="mb-1 block font-medium">ชื่อเว็บไซต์ / ภาควิชา</label>
               <input
+                id="set-site-name"
                 type="text"
                 bind:value={form.site_name}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">คำอธิบายใต้โลโก้</label>
+              <label for="set-site-subtitle" class="mb-1 block font-medium">คำอธิบายใต้โลโก้</label>
               <input
+                id="set-site-subtitle"
                 type="text"
                 bind:value={form.site_subtitle}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">Badge บน Hero Slider</label>
+              <label for="set-hero-badge" class="mb-1 block font-medium">Badge บน Hero Slider</label>
               <input
+                id="set-hero-badge"
                 type="text"
                 bind:value={form.hero_badge}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">ข้อความท้ายเว็บ (Footer)</label>
+              <label for="set-footer-note" class="mb-1 block font-medium">ข้อความท้ายเว็บ (Footer)</label>
               <input
+                id="set-footer-note"
                 type="text"
                 bind:value={form.footer_note}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
@@ -134,29 +138,32 @@
         <section class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <h2 class="text-sm font-semibold text-[var(--text)]">เกี่ยวกับภาควิชา</h2>
           <div>
-            <label class="mb-1 block font-medium">หัวข้อหน้าเกี่ยวกับภาค</label>
+            <label for="set-about-title" class="mb-1 block font-medium">หัวข้อหน้าเกี่ยวกับภาค</label>
             <input
+              id="set-about-title"
               type="text"
               bind:value={form.about_title}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">รายละเอียดภาควิชา (WYSIWYG)</label>
+            <span class="mb-1 block font-medium">รายละเอียดภาควิชา (WYSIWYG)</span>
             <RichTextEditor bind:value={form.about_description} />
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block font-medium">วิสัยทัศน์</label>
+              <label for="set-about-vision" class="mb-1 block font-medium">วิสัยทัศน์</label>
               <textarea
+                id="set-about-vision"
                 bind:value={form.about_vision}
                 rows="3"
                 class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
               ></textarea>
             </div>
             <div>
-              <label class="mb-1 block font-medium">พันธกิจ</label>
+              <label for="set-about-mission" class="mb-1 block font-medium">พันธกิจ</label>
               <textarea
+                id="set-about-mission"
                 bind:value={form.about_mission}
                 rows="3"
                 class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
@@ -170,80 +177,90 @@
           <h2 class="text-sm font-semibold text-[var(--text)]">ข้อมูลติดต่อ & Social Media</h2>
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2">
-              <label class="mb-1 block font-medium">ที่อยู่ภาควิชา</label>
+              <label for="set-contact-address" class="mb-1 block font-medium">ที่อยู่ภาควิชา</label>
               <textarea
+                id="set-contact-address"
                 bind:value={form.contact_address}
                 rows="2"
                 class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
               ></textarea>
             </div>
             <div>
-              <label class="mb-1 block font-medium">โทรศัพท์</label>
+              <label for="set-contact-phone" class="mb-1 block font-medium">โทรศัพท์</label>
               <input
+                id="set-contact-phone"
                 type="text"
                 bind:value={form.contact_phone}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">อีเมลติดต่อ</label>
+              <label for="set-contact-email" class="mb-1 block font-medium">อีเมลติดต่อ</label>
               <input
+                id="set-contact-email"
                 type="email"
                 bind:value={form.contact_email}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">เวลาทำการ</label>
+              <label for="set-contact-hours" class="mb-1 block font-medium">เวลาทำการ</label>
               <input
+                id="set-contact-hours"
                 type="text"
                 bind:value={form.contact_hours}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">ลิงก์ Google Maps</label>
+              <label for="set-contact-map" class="mb-1 block font-medium">ลิงก์ Google Maps</label>
               <input
+                id="set-contact-map"
                 type="url"
                 bind:value={form.contact_map_url}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">Facebook URL</label>
+              <label for="set-facebook" class="mb-1 block font-medium">Facebook URL</label>
               <input
+                id="set-facebook"
                 type="url"
                 bind:value={form.facebook_url}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">YouTube URL</label>
+              <label for="set-youtube" class="mb-1 block font-medium">YouTube URL</label>
               <input
+                id="set-youtube"
                 type="url"
                 bind:value={form.youtube_url}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">Instagram URL</label>
+              <label for="set-instagram" class="mb-1 block font-medium">Instagram URL</label>
               <input
+                id="set-instagram"
                 type="url"
                 bind:value={form.instagram_url}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div>
-              <label class="mb-1 block font-medium">GitHub URL</label>
+              <label for="set-github" class="mb-1 block font-medium">GitHub URL</label>
               <input
+                id="set-github"
                 type="url"
                 bind:value={form.github_url}
                 class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
               />
             </div>
             <div class="sm:col-span-2">
-              <label class="mb-1 block font-medium">ลิงก์ฝัง Google Calendar (Embed URL)</label>
+              <label for="set-calendar-embed" class="mb-1 block font-medium">ลิงก์ฝัง Google Calendar (Embed URL)</label>
               <input
+                id="set-calendar-embed"
                 type="url"
                 bind:value={form.calendar_embed_url}
                 placeholder="https://calendar.google.com/calendar/embed?src=..."

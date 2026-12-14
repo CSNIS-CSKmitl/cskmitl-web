@@ -159,7 +159,10 @@ async function getGoogleAccessToken(creds: ServiceAccountCreds): Promise<string 
     }),
   });
 
-  if (!tokenRes.ok) return null;
+  if (!tokenRes.ok) {
+    console.error("[gcal] OAuth token request failed:", tokenRes.status, await tokenRes.text());
+    return null;
+  }
   const tokenData = await tokenRes.json();
   return tokenData.access_token || null;
 }
@@ -177,13 +180,19 @@ export async function insertGoogleCalendarEvent(params: {
 
   try {
     const creds = JSON.parse(rawJson) as ServiceAccountCreds;
-    if (!creds.client_email || !creds.private_key) return false;
+    if (!creds.client_email || !creds.private_key) {
+      console.error("[gcal] GOOGLE_SERVICE_ACCOUNT_JSON missing client_email or private_key");
+      return false;
+    }
 
     const accessToken = await getGoogleAccessToken(creds);
     if (!accessToken) return false;
 
     const startDate = new Date(params.start);
-    if (Number.isNaN(startDate.getTime())) return false;
+    if (Number.isNaN(startDate.getTime())) {
+      console.error("[gcal] Invalid event start date:", params.start);
+      return false;
+    }
     const endDate = params.end
       ? new Date(params.end)
       : new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
@@ -209,8 +218,13 @@ export async function insertGoogleCalendarEvent(params: {
       },
     );
 
-    return res.ok;
-  } catch {
+    if (!res.ok) {
+      console.error("[gcal] Calendar event insert failed:", res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[gcal] insertGoogleCalendarEvent error:", err);
     return false;
   }
 }

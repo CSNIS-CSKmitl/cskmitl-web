@@ -59,6 +59,7 @@
     }}
     class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
     role="dialog"
+    tabindex="-1"
     aria-modal="true"
     aria-label={popup.title}
   >

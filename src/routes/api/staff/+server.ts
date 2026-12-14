@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { pbFromRequest, adminActorId, apiError } from "$lib/server/pocketbase";
 import { mapStaffMember } from "$lib/server/cms";
 import type { RequestHandler } from "./$types";
 
@@ -12,7 +12,8 @@ export const GET: RequestHandler = async ({ request, url }) => {
       ...(all ? {} : { filter: "is_active = true" }),
     });
     return json(records.map(mapStaffMember));
-  } catch {
+  } catch (err) {
+    console.error("[api/staff GET]", err);
     return json([]);
   }
 };
@@ -27,8 +28,8 @@ export const POST: RequestHandler = async ({ request }) => {
     const formData = await request.formData();
     const record = await pb.collection("staff").create(formData);
     return json(mapStaffMember(record));
-  } catch {
-    return json({ error: "Create failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/staff POST", err, "Create failed");
   }
 };
 
@@ -45,8 +46,8 @@ export const PATCH: RequestHandler = async ({ request }) => {
     formData.delete("id");
     const record = await pb.collection("staff").update(id, formData);
     return json(mapStaffMember(record));
-  } catch {
-    return json({ error: "Update failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/staff PATCH", err, "Update failed");
   }
 };
 
@@ -60,7 +61,7 @@ export const DELETE: RequestHandler = async ({ request }) => {
     const { id } = await request.json();
     await pb.collection("staff").delete(id);
     return json({ ok: true });
-  } catch {
-    return json({ error: "Delete failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/staff DELETE", err, "Delete failed");
   }
 };

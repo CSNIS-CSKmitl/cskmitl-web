@@ -260,8 +260,9 @@
         {/if}
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">หัวข้อข่าว *</label>
+            <label for="news-title" class="mb-1 block font-medium">หัวข้อข่าว *</label>
             <input
+              id="news-title"
               type="text"
               bind:value={title}
               required
@@ -269,8 +270,9 @@
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">ชื่อลิงก์ข่าว (Slug — เว้นว่างเพื่อสร้างอัตโนมัติ)</label>
+            <label for="news-slug" class="mb-1 block font-medium">ชื่อลิงก์ข่าว (Slug — เว้นว่างเพื่อสร้างอัตโนมัติ)</label>
             <input
+              id="news-slug"
               type="text"
               bind:value={slug}
               placeholder="my-news-slug"
@@ -281,8 +283,9 @@
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">หมวดหมู่</label>
+            <label for="news-category" class="mb-1 block font-medium">หมวดหมู่</label>
             <select
+              id="news-category"
               bind:value={category}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             >
@@ -292,8 +295,9 @@
             </select>
           </div>
           <div>
-            <label class="mb-1 block font-medium">วันที่เผยแพร่</label>
+            <label for="news-published-at" class="mb-1 block font-medium">วันที่เผยแพร่</label>
             <input
+              id="news-published-at"
               type="date"
               bind:value={publishedAt}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
@@ -325,16 +329,18 @@
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
               <div>
-                <label class="mb-1 block font-medium">วัน-เวลาเริ่มกิจกรรม</label>
+                <label for="news-event-start" class="mb-1 block font-medium">วัน-เวลาเริ่มกิจกรรม</label>
                 <input
+                  id="news-event-start"
                   type="datetime-local"
                   bind:value={eventStart}
                   class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
                 />
               </div>
               <div>
-                <label class="mb-1 block font-medium">วัน-เวลาสิ้นสุดกิจกรรม</label>
+                <label for="news-event-end" class="mb-1 block font-medium">วัน-เวลาสิ้นสุดกิจกรรม</label>
                 <input
+                  id="news-event-end"
                   type="datetime-local"
                   bind:value={eventEnd}
                   class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
@@ -342,8 +348,9 @@
               </div>
             </div>
             <div>
-              <label class="mb-1 block font-medium">สถานที่จัดกิจกรรม</label>
+              <label for="news-event-location" class="mb-1 block font-medium">สถานที่จัดกิจกรรม</label>
               <input
+                id="news-event-location"
                 type="text"
                 bind:value={eventLocation}
                 placeholder="เช่น อาคารพระจอมเกล้าฯ คณะวิทยาศาสตร์ สจล."
@@ -354,13 +361,14 @@
         {/if}
 
         <div>
-          <label class="mb-1.5 block font-medium">ภาพหน้าปก</label>
+          <span class="mb-1.5 block font-medium">ภาพหน้าปก</span>
           <ImageUpload bind:file={coverFile} currentUrl={currentCoverUrl} label="เลือกรูปภาพหน้าปกข่าว" />
         </div>
 
         <div>
-          <label class="mb-1 block font-medium">สรุปย่อ</label>
+          <label for="news-summary" class="mb-1 block font-medium">สรุปย่อ</label>
           <textarea
+            id="news-summary"
             bind:value={summary}
             rows="2"
             class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
@@ -368,7 +376,7 @@
         </div>
 
         <div>
-          <label class="mb-1 block font-medium">เนื้อหาข่าว (WYSIWYG)</label>
+          <span class="mb-1 block font-medium">เนื้อหาข่าว (WYSIWYG)</span>
           <RichTextEditor bind:value={content} />
         </div>
 

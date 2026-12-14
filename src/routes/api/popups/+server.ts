@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { pbFromRequest, adminActorId, apiError } from "$lib/server/pocketbase";
 import { mapAnnouncementPopup } from "$lib/server/cms";
 import type { RequestHandler } from "./$types";
 
@@ -11,7 +11,8 @@ export const GET: RequestHandler = async ({ request, url }) => {
       ...(all ? {} : { filter: "is_active = true" }),
     });
     return json(records.map(mapAnnouncementPopup));
-  } catch {
+  } catch (err) {
+    console.error("[api/popups GET]", err);
     return json([]);
   }
 };
@@ -27,8 +28,7 @@ export const POST: RequestHandler = async ({ request }) => {
     const record = await pb.collection("popups").create(formData);
     return json(mapAnnouncementPopup(record));
   } catch (err: any) {
-    const detail = err?.response?.message || err?.message || "Create failed";
-    return json({ error: detail }, { status: err?.status || 400 });
+    return apiError("api/popups POST", err, "Create failed", err?.status || 400);
   }
 };
 
@@ -46,8 +46,7 @@ export const PATCH: RequestHandler = async ({ request }) => {
     const record = await pb.collection("popups").update(id, formData);
     return json(mapAnnouncementPopup(record));
   } catch (err: any) {
-    const detail = err?.response?.message || err?.message || "Update failed";
-    return json({ error: detail }, { status: err?.status || 400 });
+    return apiError("api/popups PATCH", err, "Update failed", err?.status || 400);
   }
 };
 
@@ -61,7 +60,7 @@ export const DELETE: RequestHandler = async ({ request }) => {
     const { id } = await request.json();
     await pb.collection("popups").delete(id);
     return json({ ok: true });
-  } catch {
-    return json({ error: "Delete failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/popups DELETE", err, "Delete failed");
   }
 };

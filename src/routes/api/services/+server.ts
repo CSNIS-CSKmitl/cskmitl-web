@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { pbFromRequest, adminActorId, apiError } from "$lib/server/pocketbase";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ request }) => {
@@ -12,8 +12,8 @@ export const GET: RequestHandler = async ({ request }) => {
       .collection("services")
       .getFullList({ sort: "-created", ...(expand ? { expand } : {}) });
     return json(records);
-  } catch {
-    return json({ error: "PocketBase unavailable" }, { status: 503 });
+  } catch (err) {
+    return apiError("api/services GET", err, "PocketBase unavailable", 503);
   }
 };
 
@@ -31,8 +31,8 @@ export const POST: RequestHandler = async ({ request }) => {
         .collection("services")
         .create({ ...data, created_by: actorId, updated_by: actorId }),
     );
-  } catch {
-    return json({ error: "Create failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/services POST", err, "Create failed");
   }
 };
 
@@ -51,8 +51,8 @@ export const PATCH: RequestHandler = async ({ request }) => {
         .collection("services")
         .update(id, { ...data, updated_by: actorId }),
     );
-  } catch {
-    return json({ error: "Update failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/services PATCH", err, "Update failed");
   }
 };
 
@@ -68,7 +68,7 @@ export const DELETE: RequestHandler = async ({ request }) => {
     const { id } = await request.json();
     await pb.collection("services").delete(id);
     return json({ ok: true });
-  } catch {
-    return json({ error: "Delete failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/services DELETE", err, "Delete failed");
   }
 };

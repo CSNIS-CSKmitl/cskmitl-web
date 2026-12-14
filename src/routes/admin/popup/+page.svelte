@@ -221,8 +221,9 @@
           <p class="rounded-lg bg-red-500/10 p-2.5 text-xs text-[var(--negative)]">{message}</p>
         {/if}
         <div>
-          <label class="mb-1 block font-medium">หัวข้อ Popup *</label>
+          <label for="popup-title" class="mb-1 block font-medium">หัวข้อ Popup *</label>
           <input
+            id="popup-title"
             type="text"
             bind:value={title}
             required
@@ -231,8 +232,9 @@
           />
         </div>
         <div>
-          <label class="mb-1 block font-medium">รายละเอียด</label>
+          <label for="popup-subtitle" class="mb-1 block font-medium">รายละเอียด</label>
           <textarea
+            id="popup-subtitle"
             bind:value={subtitle}
             rows="2"
             class="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3"
@@ -241,16 +243,18 @@
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">วัน-เวลาเป้าหมาย Countdown (ไม่บังคับ)</label>
+            <label for="popup-countdown-target" class="mb-1 block font-medium">วัน-เวลาเป้าหมาย Countdown (ไม่บังคับ)</label>
             <input
+              id="popup-countdown-target"
               type="datetime-local"
               bind:value={countdownTarget}
               class="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3"
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">ข้อความกำกับ Countdown</label>
+            <label for="popup-countdown-label" class="mb-1 block font-medium">ข้อความกำกับ Countdown</label>
             <input
+              id="popup-countdown-label"
               type="text"
               bind:value={countdownLabel}
               placeholder="เช่น ปิดรับสมัครในอีก"
@@ -261,8 +265,9 @@
 
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-medium">ข้อความปุ่ม (CTA)</label>
+            <label for="popup-cta-text" class="mb-1 block font-medium">ข้อความปุ่ม (CTA)</label>
             <input
+              id="popup-cta-text"
               type="text"
               bind:value={ctaText}
               placeholder="เช่น อ่านรายละเอียด / สมัครเลย"
@@ -270,8 +275,9 @@
             />
           </div>
           <div>
-            <label class="mb-1 block font-medium">ลิงก์ปุ่ม (URL)</label>
+            <label for="popup-cta-url" class="mb-1 block font-medium">ลิงก์ปุ่ม (URL)</label>
             <input
+              id="popup-cta-url"
               type="text"
               bind:value={ctaUrl}
               placeholder="/news/... หรือ https://..."
@@ -281,7 +287,7 @@
         </div>
 
         <div>
-          <label class="mb-1.5 block font-medium">รูปภาพประกอบ (ไม่บังคับ)</label>
+          <span class="mb-1.5 block font-medium">รูปภาพประกอบ (ไม่บังคับ)</span>
           <ImageUpload bind:file={imageFile} currentUrl={currentImageUrl} label="เลือกรูปภาพประกอบ Popup" />
         </div>
 

@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
+import { pbFromRequest, adminActorId, apiError } from "$lib/server/pocketbase";
 import { getSiteSettings } from "$lib/server/cms";
 import type { RequestHandler } from "./$types";
 
@@ -29,7 +29,7 @@ export const PUT: RequestHandler = async ({ request }) => {
     }
     const created = await pb.collection("site_settings").create(data);
     return json(created);
-  } catch {
-    return json({ error: "Save settings failed" }, { status: 400 });
+  } catch (err) {
+    return apiError("api/settings PUT", err, "Save settings failed");
   }
 };
