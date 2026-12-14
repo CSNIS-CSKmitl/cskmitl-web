@@ -19,6 +19,18 @@
 
   let searchInput = $state('');
   let mobileMenuOpen = $state(false);
+  let ripples = $state<{ id: number; x: number; y: number }[]>([]);
+  let rippleSeq = 0;
+
+  function handleGlobalPointerDown(e: PointerEvent) {
+    const target = (e.target as HTMLElement | null)?.closest('button, a[href], [role="button"]');
+    if (!target) return;
+    const id = ++rippleSeq;
+    ripples = [...ripples, { id, x: e.clientX, y: e.clientY }];
+    setTimeout(() => {
+      ripples = ripples.filter((r) => r.id !== id);
+    }, 450);
+  }
 
   const navItems = [
     { href: '/', label: 'หน้าแรก' },
@@ -46,7 +58,13 @@
   }
 </script>
 
+<svelte:window onpointerdown={handleGlobalPointerDown} />
+
 <ModeWatcher />
+
+{#each ripples as r (r.id)}
+  <span class="click-ripple-dot" style="left: {r.x}px; top: {r.y}px;"></span>
+{/each}
 
 {#if navigating.to}
   <div class="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-[var(--accent-soft)]">
@@ -166,7 +184,11 @@
 
     <!-- Main Page Content -->
     <div class="flex-1">
-      {@render children()}
+      {#key page.url.pathname}
+        <div class="animate-page-in">
+          {@render children()}
+        </div>
+      {/key}
     </div>
 
     <!-- Footer -->
