@@ -1,5 +1,9 @@
 import { error, isHttpError, redirect } from "@sveltejs/kit";
-import { createPocketBase, isAdmin } from "$lib/server/pocketbase";
+import {
+  createPocketBase,
+  ensureOidcUserAndRole,
+  isAdmin,
+} from "$lib/server/pocketbase";
 import { logError } from "$lib/server/error";
 import type { RequestHandler } from "./$types";
 
@@ -50,6 +54,7 @@ export const GET: RequestHandler = async ({ cookies, url, locals }) => {
     const auth = await pb
       .collection("users")
       .authWithOAuth2Code(flow.provider, code, flow.verifier, flow.redirectUrl);
+    await ensureOidcUserAndRole(auth.record, auth.meta);
     const user = await pb
       .collection("users")
       .getOne(auth.record.id, { expand: "user_type" });
