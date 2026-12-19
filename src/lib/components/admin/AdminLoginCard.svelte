@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { extractErrorMessage } from '$lib/error';
+  import { extractErrorMessage } from '#lib/error';
 
   let {
     onSuccess,

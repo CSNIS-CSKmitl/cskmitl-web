@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { HeroSlider, KeycapBanner, UpcomingCalendarPanel } from '$lib/components/home';
-  import { AnnouncementPopup } from '$lib/components/layout';
-  import { ServiceCard, NewsCard } from '$lib/components/cards';
-  import { stripHtml, formatThaiDate } from '$lib/utils/sanitize';
+  import { HeroSlider, KeycapBanner, UpcomingCalendarPanel } from '#lib/components/home';
+  import { AnnouncementPopup } from '#lib/components/layout';
+  import { ServiceCard, NewsCard } from '#lib/components/cards';
+  import { stripHtml, formatThaiDate } from '#lib/utils/sanitize';
   import {
     ArrowRight,
     Newspaper,

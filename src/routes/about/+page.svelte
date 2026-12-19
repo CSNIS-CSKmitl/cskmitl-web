@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { sanitizeHtml } from '$lib/utils/sanitize';
+  import { sanitizeHtml } from '#lib/utils/sanitize';
   import { Users, Mail, Phone, Building2, UserRound } from '@lucide/svelte';
 
   let { data } = $props();

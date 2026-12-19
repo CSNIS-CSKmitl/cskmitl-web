@@ -1,8 +1,8 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
-import { jsonErrorResponse } from "$lib/server/error";
-import { mapNewsArticle, sanitizeFilterValue } from "$lib/server/cms";
-import { insertGoogleCalendarEvent } from "$lib/server/gcal";
+import { pbFromRequest, adminActorId } from "#lib/server/pocketbase";
+import { jsonErrorResponse } from "#lib/server/error";
+import { mapNewsArticle, sanitizeFilterValue } from "#lib/server/cms";
+import { insertGoogleCalendarEvent } from "#lib/server/gcal";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ request, url, locals }) => {

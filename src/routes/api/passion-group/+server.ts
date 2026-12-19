@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
-import { adminActorId, pbFromRequest } from "$lib/server/pocketbase";
-import { jsonErrorResponse } from "$lib/server/error";
-import { pbFileUrl } from "$lib/server/cms";
+import { adminActorId, pbFromRequest } from "#lib/server/pocketbase";
+import { jsonErrorResponse } from "#lib/server/error";
+import { pbFileUrl } from "#lib/server/cms";
 import type { RequestHandler } from "./$types";
 
 function mapPassionGroup(record: any) {

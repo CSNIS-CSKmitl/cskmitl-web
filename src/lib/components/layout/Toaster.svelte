@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fly } from 'svelte/transition';
-  import { toasts, dismissToast, type ToastType } from '$lib/toast';
+  import { toasts, dismissToast, type ToastType } from '#lib/toast';
   import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from '@lucide/svelte';
 
   const iconClass: Record<ToastType, string> = {

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { AdminNav, AdminAuthGate, AdminModal, ImageUpload } from '$lib/components/admin';
-  import { Skeleton } from '$lib/components/ui';
-  import { extractErrorMessage } from '$lib/error';
-  import { toast } from '$lib/toast';
-  import type { StaffMember } from '$lib/types';
+  import { AdminNav, AdminAuthGate, AdminModal, ImageUpload } from '#lib/components/admin';
+  import { Skeleton } from '#lib/components/ui';
+  import { extractErrorMessage } from '#lib/error';
+  import { toast } from '#lib/toast';
+  import type { StaffMember } from '#lib/types';
   import { Plus, Pencil, Trash2, UserRound } from '@lucide/svelte';
 
   let members = $state<StaffMember[]>([]);

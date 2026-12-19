@@ -2,7 +2,7 @@
   import emblaCarouselSvelte from 'embla-carousel-svelte';
   import type { EmblaCarouselType } from 'embla-carousel';
   import { ChevronLeft, ChevronRight, ArrowUpRight, Sparkles } from '@lucide/svelte';
-  import type { HeroSlide } from '$lib/types';
+  import type { HeroSlide } from '#lib/types';
 
   let { slides = [], badge = '' }: { slides: HeroSlide[]; badge?: string } = $props();
 

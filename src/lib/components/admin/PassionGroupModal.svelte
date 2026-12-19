@@ -2,7 +2,7 @@
   import AdminModal from './AdminModal.svelte';
   import ImageUpload from './ImageUpload.svelte';
   import RichTextEditor from './RichTextEditor.svelte';
-  import { extractErrorMessage } from '$lib/error';
+  import { extractErrorMessage } from '#lib/error';
   import { Upload, Link as LinkIcon } from '@lucide/svelte';
 
   let {

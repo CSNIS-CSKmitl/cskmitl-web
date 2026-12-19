@@ -1,6 +1,6 @@
 import type { PageServerLoad } from "./$types";
-import { mapStaffMember } from "$lib/server/cms";
-import { logError } from "$lib/server/error";
+import { mapStaffMember } from "#lib/server/cms";
+import { logError } from "#lib/server/error";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const staff = await locals.pb

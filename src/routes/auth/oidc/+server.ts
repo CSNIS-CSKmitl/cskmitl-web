@@ -1,6 +1,6 @@
 import { error, redirect } from "@sveltejs/kit";
-import { createPocketBase } from "$lib/server/pocketbase";
-import { logError } from "$lib/server/error";
+import { createPocketBase } from "#lib/server/pocketbase";
+import { logError } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ cookies, url, locals }) => {

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { formatThaiDate, sanitizeHtml } from '$lib/utils/sanitize';
-  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
+  import { formatThaiDate, sanitizeHtml } from '#lib/utils/sanitize';
+  import { buildGoogleCalendarUrl } from '#lib/utils/calendar';
   import { ArrowLeft, Calendar, MapPin, CalendarPlus } from '@lucide/svelte';
 
   let { data } = $props();

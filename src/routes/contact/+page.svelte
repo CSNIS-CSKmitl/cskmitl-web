@@ -1,6 +1,6 @@
 <script lang="ts">
   import { MapPin, Phone, Mail, Clock, ExternalLink } from '@lucide/svelte';
-  import { SocialIcon } from '$lib/components/ui';
+  import { SocialIcon } from '#lib/components/ui';
 
   let { data } = $props();
   let settings = $derived(data.settings);

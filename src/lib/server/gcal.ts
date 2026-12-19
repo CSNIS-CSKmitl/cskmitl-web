@@ -1,6 +1,6 @@
 import { createSign } from "node:crypto";
-import { env } from "$env/dynamic/private";
-import { logError } from "$lib/server/error";
+import { env } from "node:process";
+import { logError } from "#lib/server/error";
 
 export interface CalendarEvent {
   id: string;

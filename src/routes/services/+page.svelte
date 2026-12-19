@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Search } from "@lucide/svelte";
-  import { ServiceCard } from "$lib/components/cards";
-  import { Skeleton } from "$lib/components/ui";
-  import { extractErrorMessage } from "$lib/error";
+  import { ServiceCard } from "#lib/components/cards";
+  import { Skeleton } from "#lib/components/ui";
+  import { extractErrorMessage } from "#lib/error";
 
   let services = $state<any[]>([]);
   let loading = $state(true);

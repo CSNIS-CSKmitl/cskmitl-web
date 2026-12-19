@@ -1,5 +1,5 @@
-import { json } from "@sveltejs/kit";
-import type { HandleServerError } from "@sveltejs/kit";
+import { isHttpError, json } from "@sveltejs/kit";
+import type { HandleServerError } from "@sveltejs/kit/hooks";
 
 export const SERVICE_NAME = "cskmitl-web";
 
@@ -202,11 +202,26 @@ export function jsonErrorResponse(options: JsonErrorOptions): Response {
 }
 
 export function createHandleError(service = SERVICE_NAME): HandleServerError {
-  return ({ error, event, status, message }) => {
+  return ({ error, event, kind }) => {
     const requestId = event.locals.requestId || generateRequestId();
     event.locals.requestId = requestId;
 
     const appErr = error instanceof AppError ? error : null;
+    const status =
+      appErr?.status ??
+      (isHttpError(error)
+        ? error.status
+        : kind === "framework" || kind === "validation"
+          ? error.status
+          : typeof (error as { status?: unknown })?.status === "number"
+            ? Number((error as { status: number }).status)
+            : 500);
+    const message =
+      kind === "framework" || kind === "validation" || kind === "app"
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : "";
     const code =
       appErr?.code ||
       (status === 404

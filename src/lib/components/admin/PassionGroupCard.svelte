@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { stripHtml } from '$lib/utils/sanitize';
+  import { stripHtml } from '#lib/utils/sanitize';
   import { Pencil, Trash2, ArrowUpRight } from '@lucide/svelte';
 
   let {

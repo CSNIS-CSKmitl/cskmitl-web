@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { extractErrorMessage } from '$lib/error';
-  import { toast } from '$lib/toast';
-  import { PassionGroupFormCard, PassionGroupListSection } from '$lib/components/admin';
+  import { extractErrorMessage } from '#lib/error';
+  import { toast } from '#lib/toast';
+  import { PassionGroupFormCard, PassionGroupListSection } from '#lib/components/admin';
   import { ArrowLeft, ArrowUpRight } from '@lucide/svelte';
 
   let name = $state('');

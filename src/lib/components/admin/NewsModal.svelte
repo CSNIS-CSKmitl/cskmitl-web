@@ -2,10 +2,10 @@
   import AdminModal from './AdminModal.svelte';
   import RichTextEditor from './RichTextEditor.svelte';
   import ImageUpload from './ImageUpload.svelte';
-  import { extractErrorMessage } from '$lib/error';
-  import { toast } from '$lib/toast';
-  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
-  import type { NewsArticle } from '$lib/types';
+  import { extractErrorMessage } from '#lib/error';
+  import { toast } from '#lib/toast';
+  import { buildGoogleCalendarUrl } from '#lib/utils/calendar';
+  import type { NewsArticle } from '#lib/types';
   import { CalendarPlus } from '@lucide/svelte';
 
   let {

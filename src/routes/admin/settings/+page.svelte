@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { AdminNav, AdminAuthGate, RichTextEditor } from '$lib/components/admin';
-  import { Skeleton } from '$lib/components/ui';
-  import { extractErrorMessage } from '$lib/error';
-  import { toast } from '$lib/toast';
-  import type { SiteSettings } from '$lib/types';
+  import { AdminNav, AdminAuthGate, RichTextEditor } from '#lib/components/admin';
+  import { Skeleton } from '#lib/components/ui';
+  import { extractErrorMessage } from '#lib/error';
+  import { toast } from '#lib/toast';
+  import type { SiteSettings } from '#lib/types';
   import { Loader2, Save, CheckCircle2 } from '@lucide/svelte';
 
   let loading = $state(true);

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { ServiceCard } from '$lib/components/cards';
-  import { formatThaiDate, stripHtml } from '$lib/utils/sanitize';
+  import { ServiceCard } from '#lib/components/cards';
+  import { formatThaiDate, stripHtml } from '#lib/utils/sanitize';
   import { Search, Newspaper, Layers, Users, UserRound, ArrowUpRight } from '@lucide/svelte';
   import { goto } from '$app/navigation';
 

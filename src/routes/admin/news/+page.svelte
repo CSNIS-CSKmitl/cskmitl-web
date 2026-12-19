@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { AdminNav, AdminAuthGate, NewsTable, NewsModal } from '$lib/components/admin';
-  import { Skeleton } from '$lib/components/ui';
-  import { extractErrorMessage } from '$lib/error';
-  import { toast } from '$lib/toast';
-  import type { NewsArticle } from '$lib/types';
+  import { AdminNav, AdminAuthGate, NewsTable, NewsModal } from '#lib/components/admin';
+  import { Skeleton } from '#lib/components/ui';
+  import { extractErrorMessage } from '#lib/error';
+  import { toast } from '#lib/toast';
+  import type { NewsArticle } from '#lib/types';
   import { Plus } from '@lucide/svelte';
 
   let articles = $state<NewsArticle[]>([]);

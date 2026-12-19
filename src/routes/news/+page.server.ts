@@ -1,6 +1,6 @@
 import type { PageServerLoad } from "./$types";
-import { mapNewsArticle } from "$lib/server/cms";
-import { logError } from "$lib/server/error";
+import { mapNewsArticle } from "#lib/server/cms";
+import { logError } from "#lib/server/error";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const articles = await locals.pb

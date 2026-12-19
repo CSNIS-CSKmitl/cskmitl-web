@@ -5,10 +5,10 @@
     AdminLoginCard,
     AdminPassionGroups,
     AdminServices
-  } from '$lib/components/admin';
-  import { Skeleton } from '$lib/components/ui';
-  import { extractErrorMessage } from '$lib/error';
-  import { toast } from '$lib/toast';
+  } from '#lib/components/admin';
+  import { Skeleton } from '#lib/components/ui';
+  import { extractErrorMessage } from '#lib/error';
+  import { toast } from '#lib/toast';
   import { Users, Layers, RefreshCw } from '@lucide/svelte';
 
   let loggedIn = $state(false);

@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { mapNewsArticle } from "$lib/server/cms";
-import { logError } from "$lib/server/error";
+import { mapNewsArticle } from "#lib/server/cms";
+import { logError } from "#lib/server/error";
 
 export const load: PageServerLoad = async ({ locals, params }) => {
   const slug = String(params.slug || "").trim();

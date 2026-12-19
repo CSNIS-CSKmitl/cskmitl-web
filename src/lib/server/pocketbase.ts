@@ -1,7 +1,7 @@
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { isServicesAdmin } from "$lib/roles";
-import { jsonErrorResponse, logError } from "$lib/server/error";
+import { env } from "node:process";
+import { isServicesAdmin } from "#lib/roles";
+import { jsonErrorResponse, logError } from "#lib/server/error";
 
 export function formatPbError(err: unknown, fallback: string): string {
   const e = err as any;

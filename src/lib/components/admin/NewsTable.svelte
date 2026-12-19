@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { formatThaiDate } from '$lib/utils/sanitize';
-  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
-  import type { NewsArticle } from '$lib/types';
+  import { formatThaiDate } from '#lib/utils/sanitize';
+  import { buildGoogleCalendarUrl } from '#lib/utils/calendar';
+  import type { NewsArticle } from '#lib/types';
   import { Pencil, Trash2, Pin, CalendarPlus } from '@lucide/svelte';
 
   let {

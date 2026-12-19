@@ -1,6 +1,6 @@
 import type PocketBase from "pocketbase";
-import type { AnnouncementPopup, HeroSlide, NewsArticle, SiteSettings, StaffMember } from "$lib/types";
-import { logError } from "$lib/server/error";
+import type { AnnouncementPopup, HeroSlide, NewsArticle, SiteSettings, StaffMember } from "#lib/types";
+import { logError } from "#lib/server/error";
 
 export function pbFileUrl(collection: string, recordId: string, filename?: string): string {
   if (!filename) return "";

@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
-import { createPocketBase, extractTokenFromCookie, isAdmin } from "$lib/server/pocketbase";
-import { jsonErrorResponse } from "$lib/server/error";
+import { createPocketBase, extractTokenFromCookie, isAdmin } from "#lib/server/pocketbase";
+import { jsonErrorResponse } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const POST: RequestHandler = async ({ request, cookies, url, locals }) => {

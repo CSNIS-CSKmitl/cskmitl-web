@@ -1,7 +1,7 @@
 import type { PageServerLoad } from "./$types";
-import { getSiteSettings, mapAnnouncementPopup, mapHeroSlide, mapNewsArticle, pbFileUrl } from "$lib/server/cms";
-import { fetchUpcomingGoogleCalendarEvents, type CalendarEvent } from "$lib/server/gcal";
-import { logError } from "$lib/server/error";
+import { getSiteSettings, mapAnnouncementPopup, mapHeroSlide, mapNewsArticle, pbFileUrl } from "#lib/server/cms";
+import { fetchUpcomingGoogleCalendarEvents, type CalendarEvent } from "#lib/server/gcal";
+import { logError } from "#lib/server/error";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const pb = locals.pb;

@@ -3,8 +3,8 @@
   import { ModeWatcher, toggleMode, mode } from 'mode-watcher';
   import { page, navigating } from '$app/state';
   import { goto, onNavigate } from '$app/navigation';
-  import { version } from '$app/environment';
-  import { Toaster } from '$lib/components/layout';
+  import { version } from '$app/env';
+  import { Toaster } from '#lib/components/layout';
   import {
     Search,
     Sun,

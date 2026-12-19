@@ -1,5 +1,5 @@
 import type { RequestHandler } from "./$types";
-import { logError } from "$lib/server/error";
+import { logError } from "#lib/server/error";
 
 export const GET: RequestHandler = async ({ locals, url }) => {
   const origin = url.origin;

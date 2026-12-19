@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { AnnouncementPopup } from '$lib/types';
+  import type { AnnouncementPopup } from '#lib/types';
   import { X, Clock, ArrowUpRight } from '@lucide/svelte';
 
   let { popup }: { popup: AnnouncementPopup | null } = $props();

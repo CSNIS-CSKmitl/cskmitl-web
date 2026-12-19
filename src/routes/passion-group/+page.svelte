@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Search, ArrowUpRight, Users } from '@lucide/svelte';
-  import { Skeleton } from '$lib/components/ui';
-  import { extractErrorMessage } from '$lib/error';
-  import { sanitizeHtml } from '$lib/utils/sanitize';
+  import { Skeleton } from '#lib/components/ui';
+  import { extractErrorMessage } from '#lib/error';
+  import { sanitizeHtml } from '#lib/utils/sanitize';
 
   let groups = $state<any[]>([]);
   let loading = $state(true);

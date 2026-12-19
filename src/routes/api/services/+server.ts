@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest, adminActorId } from "$lib/server/pocketbase";
-import { jsonErrorResponse } from "$lib/server/error";
+import { pbFromRequest, adminActorId } from "#lib/server/pocketbase";
+import { jsonErrorResponse } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ request, locals }) => {

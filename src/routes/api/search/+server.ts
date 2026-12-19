@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
-import { pbFromRequest } from "$lib/server/pocketbase";
-import { jsonErrorResponse, logError } from "$lib/server/error";
-import { mapNewsArticle, mapStaffMember, sanitizeFilterValue } from "$lib/server/cms";
+import { pbFromRequest } from "#lib/server/pocketbase";
+import { jsonErrorResponse, logError } from "#lib/server/error";
+import { mapNewsArticle, mapStaffMember, sanitizeFilterValue } from "#lib/server/cms";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ request, url, locals }) => {

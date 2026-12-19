@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { NewsArticle } from '$lib/types';
-  import { formatThaiDate } from '$lib/utils/sanitize';
+  import type { NewsArticle } from '#lib/types';
+  import { formatThaiDate } from '#lib/utils/sanitize';
   import { Newspaper, Pin, Calendar } from '@lucide/svelte';
 
   let {

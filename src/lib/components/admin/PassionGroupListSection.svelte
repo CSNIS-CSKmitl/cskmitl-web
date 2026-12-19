@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Skeleton } from '$lib/components/ui';
+  import { Skeleton } from '#lib/components/ui';
   import { Trash2, Pencil, Search, ArrowUpRight } from '@lucide/svelte';
 
   let {

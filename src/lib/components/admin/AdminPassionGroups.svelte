@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Skeleton } from '$lib/components/ui';
+  import { Skeleton } from '#lib/components/ui';
   import PassionGroupCard from './PassionGroupCard.svelte';
   import PassionGroupModal from './PassionGroupModal.svelte';
-  import { extractErrorMessage } from '$lib/error';
+  import { extractErrorMessage } from '#lib/error';
   import { Search, Plus } from '@lucide/svelte';
 
   let {

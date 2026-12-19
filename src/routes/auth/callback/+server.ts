@@ -3,8 +3,8 @@ import {
   createPocketBase,
   ensureOidcUserAndRole,
   isAdmin,
-} from "$lib/server/pocketbase";
-import { logError } from "$lib/server/error";
+} from "#lib/server/pocketbase";
+import { logError } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ cookies, url, locals }) => {

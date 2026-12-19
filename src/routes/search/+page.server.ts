@@ -1,6 +1,6 @@
 import type { PageServerLoad } from "./$types";
-import { mapNewsArticle, mapStaffMember, sanitizeFilterValue } from "$lib/server/cms";
-import { logError } from "$lib/server/error";
+import { mapNewsArticle, mapStaffMember, sanitizeFilterValue } from "#lib/server/cms";
+import { logError } from "#lib/server/error";
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   const q = url.searchParams.get("q")?.trim() || "";

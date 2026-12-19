@@ -1,7 +1,7 @@
 <script lang="ts">
   import AdminModal from './AdminModal.svelte';
-  import { Skeleton } from '$lib/components/ui';
-  import { extractErrorMessage } from '$lib/error';
+  import { Skeleton } from '#lib/components/ui';
+  import { extractErrorMessage } from '#lib/error';
   import { Search, Plus, Pencil, Trash2, ArrowUpRight } from '@lucide/svelte';
 
   let {

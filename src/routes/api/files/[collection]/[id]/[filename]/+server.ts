@@ -1,6 +1,6 @@
 import type { RequestHandler } from "./$types";
-import { env } from "$env/dynamic/private";
-import { jsonErrorResponse } from "$lib/server/error";
+import { env } from "node:process";
+import { jsonErrorResponse } from "#lib/server/error";
 
 const ALLOWED_COLLECTIONS = new Set(["hero_slides", "news", "staff", "popups", "passion_group", "users"]);
 

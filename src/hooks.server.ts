@@ -1,12 +1,12 @@
-import type { Handle } from "@sveltejs/kit";
-import { createPb } from "$lib/pb/server";
-import { getUserRoles, isServicesAdmin } from "$lib/roles";
+import type { Handle } from "@sveltejs/kit/hooks";
+import { createPb } from "#lib/pb/server";
+import { getUserRoles, isServicesAdmin } from "#lib/roles";
 import {
   SERVICE_NAME,
   createHandleError,
   generateRequestId,
   logError,
-} from "$lib/server/error";
+} from "#lib/server/error";
 
 function resolveEmail(record: any): string {
   if (record.email) return record.email;

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { buildGoogleCalendarUrl } from '$lib/utils/calendar';
-  import type { CalendarEvent } from '$lib/server/gcal';
+  import { buildGoogleCalendarUrl } from '#lib/utils/calendar';
+  import type { CalendarEvent } from '#lib/server/gcal';
   import {
     CalendarDays,
     Calendar,
