@@ -82,6 +82,8 @@ export async function ensureOidcUserAndRole(
       }
     }
 
+    if (identity && identity.email_verified === false) return record;
+
     const claimed = identity?.profile?.role ?? identity?.role ?? record?.iam_role;
     const normalized =
       typeof claimed === "string" ? claimed.trim().toLowerCase() : "";
@@ -103,10 +105,11 @@ export async function ensureOidcUserAndRole(
     if (!record?.id) {
       const email = String(identity?.email || "").trim().toLowerCase();
       if (!email) return record;
-      const escaped = email.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
       const existing = await adminPb
         .collection("users")
-        .getFirstListItem(`email = "${escaped}"`, { expand: "user_type" })
+        .getFirstListItem(adminPb.filter("email = {:email}", { email }), {
+          expand: "user_type",
+        })
         .catch(() => null);
       if (existing) {
         record = existing;

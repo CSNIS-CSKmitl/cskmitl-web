@@ -1,14 +1,16 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { mapNewsArticle, sanitizeFilterValue } from "$lib/server/cms";
+import { mapNewsArticle } from "$lib/server/cms";
 import { logError } from "$lib/server/error";
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-  const slug = sanitizeFilterValue(params.slug);
+  const slug = String(params.slug || "").trim();
   try {
     const record = await locals.pb
       .collection("news")
-      .getFirstListItem(`(slug = "${slug}" || id = "${slug}") && is_published = true`);
+      .getFirstListItem(
+        locals.pb.filter("(slug = {:slug} || id = {:slug}) && is_published = true", { slug }),
+      );
     return {
       article: mapNewsArticle(record),
     };
