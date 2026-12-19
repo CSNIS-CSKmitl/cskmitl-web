@@ -5,6 +5,8 @@
   import { goto, onNavigate } from '$app/navigation';
   import { version } from '$app/env';
   import { Toaster } from '#lib/components/layout';
+  import { toast } from '#lib/toast';
+  import { initGlobalUiFeedback } from '#lib/ui-feedback';
   import {
     Search,
     Sun,
@@ -17,6 +19,8 @@
   } from '@lucide/svelte';
 
   let { children, data } = $props();
+
+  $effect(() => initGlobalUiFeedback((msg) => toast.error(msg)));
 
   let searchInput = $state('');
   let mobileMenuOpen = $state(false);
